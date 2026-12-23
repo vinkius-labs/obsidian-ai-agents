@@ -1,0 +1,42 @@
+# Editor state
+.vscode/
+.idea/
+*.iml
+
+# npm
+node_modules/
+
+# Compiled output — built by npm run build; ship main.js via releases, never the repo
+main.js
+*.map
+
+# Plugin state: contains the auth token (JWT); never commit
+data.json
+
+# Agent session plans: internal working artifacts, never commit
+.zcode/
+
+# AI harnesses: local session state and credentials, never commit
+.claude/
+.codex/
+.cursor/
+.aider*
+.gemini/
+.opencode/
+.windsurf/
+.continue/
+.cline/
+.roo/
+.kilocode/
+
+# Secrets: never commit
+.env
+.env.*
+*.pem
+*.key
+
+# Misc
+*.log
+.DS_Store
+.tmp/
+tmp/

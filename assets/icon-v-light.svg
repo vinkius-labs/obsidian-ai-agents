@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="380" viewBox="0 0 380 380">
+  <title>V metallic logo</title>
+  <desc>Metallic silver V symbol with a separate inverted triangle and a transparent background.</desc>
+  <defs>
+    <linearGradient id="body" x1="0" y1="35" x2="0" y2="349" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5f6f7"/>
+      <stop offset="0.13" stop-color="#d5d9dd"/>
+      <stop offset="0.27" stop-color="#f1f3f4"/>
+      <stop offset="0.42" stop-color="#fafbfc"/>
+      <stop offset="0.53" stop-color="#dfe3e6"/>
+      <stop offset="0.69" stop-color="#c2c8ce"/>
+      <stop offset="0.85" stop-color="#e8eaec"/>
+      <stop offset="1" stop-color="#aeb5bc"/>
+    </linearGradient>
+    <linearGradient id="darkBand" x1="0" y1="183" x2="0" y2="243" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eef0f2"/>
+      <stop offset="0.18" stop-color="#aeb5bb"/>
+      <stop offset="0.42" stop-color="#424c56"/>
+      <stop offset="0.62" stop-color="#1f2932"/>
+      <stop offset="0.82" stop-color="#626d77"/>
+      <stop offset="1" stop-color="#e4e7e9"/>
+    </linearGradient>
+    <linearGradient id="topGloss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".86"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="triangle" x1="0" y1="35" x2="0" y2="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6f7f8"/>
+      <stop offset=".34" stop-color="#e6e9eb"/>
+      <stop offset=".72" stop-color="#c8cdd2"/>
+      <stop offset="1" stop-color="#707981"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".48" stop-color="#aeb5bb" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".9"/>
+    </linearGradient>
+    <clipPath id="mainClip">
+      <path d="M26.5 35.5 L95 35.5 L190.8 261.5 L292 35.5 L358.5 35.5 L219.5 348.5 L162 348.5 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Main V body -->
+  <path d="M26.5 35.5 L95 35.5 L190.8 261.5 L292 35.5 L358.5 35.5 L219.5 348.5 L162 348.5 Z"
+        fill="url(#body)" stroke="#606a73" stroke-width="1.6" stroke-linejoin="miter"/>
+
+  <!-- Broad reflective face on the upper arms -->
+  <g clip-path="url(#mainClip)">
+    <path d="M31 39 L88 39 L151 178 L141 178 Z" fill="url(#topGloss)" opacity=".2"/>
+    <path d="M296 39 L353 39 L229 178 L239 178 Z" fill="url(#topGloss)" opacity=".18"/>
+
+    <!-- Dark chrome reflections across both arms -->
+    <path d="M92 183 L156 183 L180 243 L115 243 Z" fill="url(#darkBand)"/>
+    <path d="M226 183 L290 183 L266 243 L202 243 Z" fill="url(#darkBand)"/>
+
+    <!-- Lower central metal reflection -->
+    <path d="M111 228 L176 228 L190.8 263 L205 228 L271 228 L220 346 L162 346 Z"
+          fill="#d5dade" opacity=".18"/>
+    <path d="M119 253 L183 253 L190.8 270 L199 253 L263 253 L220 344 L162 344 Z"
+          fill="url(#body)" opacity=".22"/>
+  </g>
+
+  <!-- Fine bevel lines along the face -->
+  <path d="M32 39 L91 39 L190.8 270 L291 39 L353 39 L216.5 344 L164.8 344 Z"
+        fill="none" stroke="url(#edge)" stroke-width="1.25" stroke-linejoin="miter" opacity=".86"/>
+  <path d="M28.5 36.8 L94 36.8 L190.8 264 L292.5 36.8 L356.2 36.8"
+        fill="none" stroke="#fff" stroke-width=".8" opacity=".75"/>
+
+  <!-- Floating inverted triangle -->
+  <path d="M141.8 35.5 L238.5 35.5 L190.2 144.5 Z"
+        fill="url(#triangle)" stroke="#66717a" stroke-width="1.45" stroke-linejoin="miter"/>
+  <path d="M147 39 L232.5 39 L190.3 133.5 Z"
+        fill="none" stroke="#fff" stroke-width="1.15" opacity=".9" stroke-linejoin="miter"/>
+  <path d="M144.5 36.8 L235.5 36.8" stroke="#fff" stroke-width="1" opacity=".75"/>
+</svg>

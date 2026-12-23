@@ -1,0 +1,4560 @@
+:root {
+  --vk-bg: var(--background-primary);
+  --vk-fg: var(--text-normal);
+  --vk-card: var(--background-primary);
+  --vk-secondary: var(--background-secondary);
+  --vk-muted: var(--background-secondary);
+  --vk-muted-fg: var(--text-muted);
+  --vk-border: var(--background-modifier-border);
+  --vk-input: var(--background-modifier-form-field);
+  --vk-ring: var(--interactive-accent);
+  --vk-success: var(--text-success);
+  --vk-warning: var(--text-warning);
+  --vk-info: var(--text-accent);
+  --vk-destructive: var(--text-error);
+  --vk-vinkius: var(--interactive-accent);
+  --vk-vinkius-fg: var(--text-on-accent);
+  --vk-editor: var(--background-primary);
+  --vk-hover: var(--background-modifier-hover);
+  --vk-tile-shadow: var(--shadow-s);
+  --vk-float-shadow: var(--shadow-l);
+  --vk-focus: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+  --vk-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --vk-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --vk-duration-fast: 140ms;
+  --vk-duration-base: 200ms;
+  --vk-duration-layout: 320ms;
+  --vk-chat-size: 14px;
+}
+
+.vinkius-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.vink-session-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-2) var(--size-4-4);
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.vink-session-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.vink-session-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+
+.vink-conversation-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.vink-conversation {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The reference's jump-to-the-latest button: floats at the foot of the
+   conversation and stands up whenever the reader drifts from the live
+   edge, so a run that streamed past stays a tap away. */
+.vink-scroll-bottom {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--size-4-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color var(--anim-duration-fast) var(--anim-motion-smooth),
+    background-color var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-scroll-bottom:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.vink-scroll-bottom:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+}
+
+.vink-scroll-bottom[hidden] {
+  display: none;
+}
+
+.vink-conversation-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-6);
+  min-height: 100%;
+  padding: var(--size-4-4);
+}
+
+.vink-sessions {
+  padding: var(--size-4-2);
+}
+
+.vink-message {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  min-width: 0;
+  animation: vink-rise var(--anim-duration-moderate) var(--anim-motion-smooth);
+}
+
+.vink-msg-actions {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: none;
+  align-items: center;
+  gap: var(--size-2-1);
+  padding: 2px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  z-index: 2;
+}
+
+.vink-message:hover > .vink-msg-actions {
+  display: inline-flex;
+}
+
+.vink-msg-actions .clickable-icon {
+  padding: var(--size-2-2);
+}
+
+.vink-message.is-user {
+  align-items: flex-end;
+}
+
+.vink-message-content {
+  width: 100%;
+  min-width: 0;
+  user-select: text;
+}
+
+.vink-message-content.markdown-rendered {
+  font-size: var(--font-ui-medium);
+  line-height: var(--line-height-normal);
+}
+
+.vink-message.is-user .vink-message-content {
+  width: auto;
+  max-width: 85%;
+}
+
+/* THE USER BUBBLE IS A SELECTED SURFACE, NOT THE ACCENT: the accent is too
+   loud for the most-repeated surface in the chat. The neutral card is
+   --background-secondary (the sidebar/panel tone), with a hairline border to
+   set it off the page; text rides --text-normal and links keep the theme's
+   default link color, which reads correctly on neutral. */
+.vink-user-bubble {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  padding: 10px 14px;
+}
+
+.vink-user-bubble > :first-child {
+  margin-top: 0;
+}
+
+.vink-user-bubble > :last-child {
+  margin-bottom: 0;
+}
+
+/* Pills live outside the bubble, on the page surface; each wears the accent
+   wash (a tint of --interactive-accent over the surface), the same family
+   as the tag chip, so the row reads as context, not as part of the text. */
+.vink-message-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-2-2);
+  max-width: 85%;
+}
+
+.vink-message-attachments .vink-context-pill {
+  background: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary));
+  color: var(--text-normal);
+}
+
+.vink-seam {
+  border: 0;
+  border-top: 1px solid var(--background-modifier-border);
+  margin: var(--size-4-2) 0;
+}
+
+.vink-trace {
+  overflow: visible;
+}
+
+/* THE TRACE IS NOT A CARD (AssistantGenerationTrace.tsx:938-943): the cloud
+   chains the header and the steps bare on the surface, with no callout paint.
+   The native callout's background, border and padding come off; the scaffold
+   (details/summary, tree rows, fold) stays. */
+.vinkius-chat .callout.vink-trace[data-callout] {
+  --callout-color: transparent;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin: var(--size-4-1, 4px) 0 var(--size-4-3, 12px);
+  padding: 0;
+}
+
+.vink-trace > .callout-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2, 4px);
+  margin: 0;
+  padding: var(--size-2-1, 2px) 0;
+  list-style: none;
+  /* The pinned header rides the page's own surface, translucent, as the
+     cloud's sticky head does (bg-workbench-editor/90 + blur). */
+  background: color-mix(in srgb, var(--background-primary) 90%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.vink-trace > .callout-title::-webkit-details-marker {
+  display: none;
+}
+
+.vink-trace .callout-title-inner {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vink-trace .callout-fold {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+
+/* The settled label: the cloud's tone law (AssistantGenerationTrace.tsx:986-994):
+   semibold, tabular, muted on completion; the outcome's own color when adverse. */
+.vink-trace-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.vink-outcome-failed {
+  color: var(--text-error);
+}
+
+.vink-outcome-stopped {
+  color: color-mix(in srgb, var(--text-muted) 80%, var(--text-normal));
+}
+
+/* The step tree hangs beneath the header with the cloud's rhythm
+   (pl-7 indent, space-y-1.5). */
+.vink-trace .callout-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2, 4px);
+  margin: var(--size-2-1, 2px) 0 0 var(--size-4-6, 24px);
+  padding: 0;
+}
+
+/* THE TRACE ROWS (AssistantGenerationTrace.tsx + SubagentRow.tsx): each call
+   is one row: a clock, a glyph that orbits while it works and settles when it
+   is done, the dictionary's own label, the intent as a note, the duration at
+   the end. Rows hang on a gradient spine; repeats fold into a cluster row. */
+.vink-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vink-flow-seg,
+.vink-flow-indent {
+  position: relative;
+}
+
+.vink-trace .vink-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3, 6px);
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.vink-trace .vink-row:hover {
+  background: color-mix(in srgb, var(--text-muted) 8%, transparent);
+}
+
+/* The clock column: 44px, tabular, faint, as the cloud's w-11 column is. */
+.vink-row-clock {
+  flex: 0 0 44px;
+  width: 44px;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  text-align: right;
+}
+
+.vink-trace .vink-row-glyph {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 22px;
+  width: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vink-logo {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+/* The settled marks: the V on a success tint for done, an X for failed and
+   rejected, a loader for waiting. */
+.vink-mark-plate {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vink-mark-plate svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vink-mark-plate.is-complete {
+  background: color-mix(in srgb, var(--text-success, #55a86c) 12%, transparent);
+  color: var(--text-success, #55a86c);
+}
+
+.vink-mark-plate.is-error {
+  background: color-mix(in srgb, var(--text-error) 12%, transparent);
+  color: var(--text-error);
+}
+
+.vink-mark-plate.is-rejected {
+  background: color-mix(in srgb, var(--text-warning, #e99a18) 14%, transparent);
+  color: var(--text-warning, #e99a18);
+}
+
+.vink-mark-plate.is-idle {
+  color: var(--text-faint);
+}
+
+/* THE ORBIT (live-orbit.tsx + index.css:1774-1840): a faint track ring under
+   a comet that sweeps around the mark while the call runs: conic gradient,
+   masked to the ring edge, rotating on the cloud's own easing. */
+.vink-orbit {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vink-orbit > svg,
+.vink-orbit > img {
+  position: relative;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+}
+
+.vink-orbit.is-active::before,
+.vink-orbit.is-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+
+.vink-orbit.is-active::after {
+  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+}
+
+.vink-orbit.is-active::before {
+  z-index: 1;
+  background: conic-gradient(from 0deg,
+    transparent 0turn 0.35turn,
+    color-mix(in srgb, var(--vink-brand, #ff5722) 30%, transparent) 0.65turn,
+    var(--vink-brand, #ff5722) 0.92turn,
+    transparent 1turn);
+  animation: vink-orbit-spin 1.35s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.vink-orbit.is-awaiting::before {
+  background: conic-gradient(from 0deg,
+    transparent 0turn 0.35turn,
+    color-mix(in srgb, var(--text-warning, #e99a18) 35%, transparent) 0.65turn,
+    var(--text-warning, #e99a18) 0.92turn,
+    transparent 1turn);
+}
+
+.vink-orbit.is-active svg {
+  color: var(--vink-brand, #ff5722);
+}
+
+@keyframes vink-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The spine between icon rows: drawn to the glyph column, faded at the ends
+   when the neighbour is not an icon row. */
+.vink-spine {
+  position: absolute;
+  left: 66px;
+  width: 2px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--text-muted) 20%, transparent);
+}
+
+.vink-spine[data-prev="true"][data-next="true"] {
+  top: -3px;
+  bottom: -3px;
+}
+
+.vink-spine[data-prev="false"][data-next="true"] {
+  top: 50%;
+  bottom: -3px;
+}
+
+.vink-spine[data-prev="true"][data-next="false"] {
+  top: -3px;
+  bottom: 50%;
+}
+
+.vink-row-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* THE ROW LABELS' TONE LAW (AssistantGenerationTrace.tsx ROW_LABEL_TONE):
+   active gets the sheen, awaiting the warning tint, done a quiet medium,
+   failed destructive, rejected the warning chip. */
+.vink-row-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-medium);
+}
+
+.vink-row-label.is-active {
+  font-weight: 600;
+}
+
+.vink-row-label.is-complete {
+  font-weight: 500;
+  color: color-mix(in srgb, var(--text-normal) 85%, transparent);
+}
+
+.vink-row-label.is-awaiting {
+  color: var(--text-warning, #e99a18);
+}
+
+.vink-row-label.is-error {
+  color: var(--text-error);
+}
+
+.vink-row-label.is-rejected {
+  color: var(--text-warning, #e99a18);
+}
+
+.vink-row-primary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+/* The intent, as the cloud's note line. */
+.vink-row-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.vink-row-meta {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* THE DECISION ROW: the corner glyph, the headline bold, the rest quiet. */
+.vink-row-corner {
+  flex: 0 0 22px;
+  width: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.vink-row-corner svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vink-row--narration {
+  color: var(--text-normal);
+}
+
+.vink-row-rest {
+  color: var(--text-muted);
+}
+
+/* THE THINKING TAPE (cloud AssistantGenerationTrace ThinkingTicker): the row
+   is one line, label plus a masked viewport; the text inside the viewport
+   slides under the mask so the newest characters stay the ones you read.
+   The pause dims the TAPE, held steady, never the label. */
+.vink-think-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--size-2-3, 6px);
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.vink-think-row:hover {
+  background: color-mix(in srgb, var(--text-muted) 8%, transparent);
+}
+
+.vink-think-label {
+  flex: 0 0 auto;
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+}
+
+.vink-think-row:not(.is-active) .vink-think-label {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.vink-think-tape {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.vink-think-tape-text {
+  display: inline-block;
+  max-width: none;
+  white-space: nowrap;
+  will-change: transform;
+  font-size: var(--font-ui-smaller);
+  font-style: italic;
+  color: var(--text-muted);
+  transition: opacity 300ms ease;
+}
+
+.vink-think-row[data-stalled] .vink-think-tape-text {
+  opacity: 0.45;
+}
+
+/* THE PLAN PANEL (cloud PlanPanel): the run's own task list. One row per
+   item, a dot that checks when the item settles, struck text when it is
+   done, the progress beside the title. */
+.vink-plan-progress {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.vink-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.vink-plan-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-2-2, 4px);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.vink-plan-dot {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border: 1.5px solid color-mix(in srgb, var(--text-muted) 50%, transparent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+}
+
+.vink-plan-dot svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* The in-progress item's dot keeps a quiet pulse, so a running plan reads
+   as alive the way the trace's orbit does. */
+.vink-plan-dot.is-progress {
+  border-color: var(--vink-brand, #ff5722);
+  animation: vink-plan-pulse 1.6s var(--anim-motion-smooth, ease-in-out) infinite;
+}
+
+@keyframes vink-plan-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.vink-plan-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-medium);
+  color: var(--text-muted);
+}
+
+.vink-plan-text.is-done {
+  color: color-mix(in srgb, var(--text-muted) 50%, transparent);
+  text-decoration: line-through;
+}
+
+.vink-row--prose {
+  display: block;
+  padding: 2px 6px;
+}
+
+.vink-prose {
+  font-size: var(--font-ui-medium);
+  line-height: 1.55;
+  color: var(--text-normal);
+}
+
+.vink-prose > p {
+  margin: 2px 0;
+}
+
+/* THE CLUSTER HEAD: the shared label, the ×N pill, the summed clock and a
+   chevron that points at what is hidden. */
+.vink-cluster-count {
+  flex: 0 0 auto;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  padding: 0 7px;
+  line-height: 16px;
+}
+
+.vink-row-growable {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vink-cluster-chevron {
+  flex: 0 0 auto;
+  display: flex;
+  color: var(--text-faint);
+}
+
+.vink-cluster-chevron svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 120ms ease;
+}
+
+.vink-cluster-chevron.is-collapsed svg {
+  transform: rotate(-90deg);
+}
+
+.vink-cluster-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 0 22px;
+}
+
+/* THE PARALLEL PILL beside the sticky head when several calls run at once. */
+.vink-fact-pill {
+  flex: 0 0 auto;
+  font-size: var(--font-ui-smaller);
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  padding: 0 8px;
+  line-height: 16px;
+  height: 18px;
+}
+
+/* THE SUBAGENT ROWS (SubagentRow.tsx): avatar with initials and a hue of its
+   own, the agent's name, a badge, the trail of connectors it used, the live
+   beat, the count of actions, and a rail of its recent calls. */
+.vink-subagents {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.vink-sub-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.vink-avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.vink-avatar-slot {
+  position: relative;
+  margin-right: -7px;
+}
+
+.vink-avatar-face {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: hsl(var(--agent-hue, 16) 38% 44%);
+  border: 2px solid var(--background-primary);
+  overflow: hidden;
+}
+
+.vink-avatar-face svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+}
+
+.vink-avatar-face.has-agent {
+  background: hsl(var(--agent-hue, 16) 38% 44%);
+}
+
+.vink-avatar-badge {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-primary);
+}
+
+.vink-avatar-badge svg {
+  width: 8px;
+  height: 8px;
+}
+
+.vink-avatar-badge.is-done svg {
+  color: var(--text-success, #55a86c);
+}
+
+.vink-avatar-badge.is-short svg {
+  color: var(--text-muted);
+}
+
+.vink-avatar {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.vink-sub-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.vink-sub-row:hover {
+  background: color-mix(in srgb, var(--text-muted) 8%, transparent);
+}
+
+/* The working sweep: a light band that runs the row's bottom edge while the
+   subagent works, one shot as it settles. */
+.vink-sub-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--vink-brand, #ff5722), transparent) no-repeat;
+  background-size: 45% 100%;
+  animation: vink-sweep 1.9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes vink-sweep {
+  0% {
+    background-position: -50% 0;
+  }
+  100% {
+    background-position: 150% 0;
+  }
+}
+
+.vink-settle-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--vink-brand, #ff5722) 16%, transparent), transparent) no-repeat;
+  background-size: 60% 100%;
+  animation: vink-settle 1.1s ease-out 1 forwards;
+  pointer-events: none;
+}
+
+@keyframes vink-settle {
+  from {
+    background-position: -70% 0;
+    opacity: 0.9;
+  }
+  to {
+    background-position: 170% 0;
+    opacity: 0;
+  }
+}
+
+.vink-sub-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vink-sub-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vink-sub-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+}
+
+.vink-sub-badge {
+  flex: 0 0 auto;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 15px;
+}
+
+.vink-sub-tail {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vink-sub-clock {
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.vink-sub-mark svg {
+  width: 12px;
+  height: 12px;
+  color: var(--text-muted);
+}
+
+.vink-sub-chevron {
+  display: flex;
+  color: var(--text-faint);
+}
+
+.vink-sub-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vink-sub-beat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vink-sub-now {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+
+.vink-sub-now-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-sub-now.is-idle {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.vink-sub-actions {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+/* The connector trail: overlapping chips, logo or initial. */
+.vink-trail {
+  display: flex;
+  align-items: center;
+}
+
+.vink-trail-chip {
+  width: 16px;
+  height: 16px;
+  margin-right: -5px;
+  border-radius: 5px;
+  border: 1px solid var(--background-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.vink-trail-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* THE AGENT RAIL: the working subagent's last calls, on a quiet side rail. */
+.vink-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-left: 2px;
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+}
+
+.vink-rail-line {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vink-rail-chip {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  overflow: hidden;
+}
+
+.vink-rail-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.vink-rail-mark svg {
+  width: 10px;
+  height: 10px;
+  color: var(--text-faint);
+}
+
+/* Nested subagents: the corner line that marks the delegation under its parent. */
+.vink-sub-nested {
+  position: relative;
+}
+
+.vink-sub-corner {
+  position: absolute;
+  left: 0;
+  top: -5px;
+  bottom: 50%;
+  width: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+  border-bottom-left-radius: 8px;
+  pointer-events: none;
+}
+
+/* THE DETAIL PANEL: what a row or a subagent carries, opened over the session
+   surface: one title in the panel's own head, the body scrolls inside. */
+.vink-detail-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-modal, 60);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--size-4-8, 32px) var(--size-4-4, 16px);
+  background: color-mix(in srgb, var(--background-primary) 78%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.vink-detail-panel {
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.22);
+  overflow: hidden;
+}
+
+.vink-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.vink-detail-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+}
+
+.vink-detail-close {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.vink-detail-close:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.vink-detail-close > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vink-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.vink-detail-status {
+  flex: 0 0 auto;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  padding: 0 8px;
+  line-height: 18px;
+}
+
+.vink-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.vink-detail-goal {
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+
+.vink-detail-label {
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.vink-detail-code {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-ui-smaller);
+  background: var(--background-secondary);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 0;
+}
+
+/* The full thought, as the cloud's SidebarReasoning reads it: flowing prose,
+   not a code block. */
+.vink-detail-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  color: var(--text-normal);
+  max-height: 260px;
+  overflow: auto;
+}
+
+.vink-detail-entry {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 6px;
+}
+
+.vink-detail-entry-label {
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+}
+
+.vink-detail-entry-note {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.vink-detail-entry-meta {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.vink-detail-empty {
+  font-size: var(--font-ui-medium);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vink-orbit.is-active::before {
+    animation: none;
+    transform: rotate(120deg);
+  }
+
+  .vink-sub-sweep {
+    animation: none;
+    background-position: 25% 0;
+  }
+
+  .vink-settle-glow {
+    animation: none;
+    opacity: 0;
+  }
+
+  .vink-cluster-chevron svg {
+    transition: none;
+  }
+}
+
+.vink-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 var(--size-4-4) var(--size-4-2);
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  transition:
+    border-color var(--anim-duration-fast) var(--anim-motion-smooth),
+    box-shadow var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-composer:focus-within {
+  border-color: var(--interactive-accent);
+}
+
+.vink-composer.is-drop {
+  border-color: var(--interactive-accent);
+}
+
+.vink-drafts,
+.vink-attachments,
+.vink-selections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  /* The row shares the field's text column: 16px, the same inset as the
+     textarea, so pills and typed text start on one vertical line. */
+  padding: 12px 16px 0;
+}
+
+.vink-drafts:not(.is-empty),
+.vink-attachments:not(.is-empty),
+.vink-selections:not(.is-empty) {
+  animation: vink-row-in var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-drafts.is-empty,
+.vink-attachments.is-empty,
+.vink-selections.is-empty {
+  display: none;
+}
+
+/* The padding above the field belongs to the pills: an empty row takes no
+   space at all, so the field sits flush at the card's top. */
+.vink-drafts:empty,
+.vink-attachments:empty,
+.vink-selections:empty {
+  display: none;
+}
+
+/* One geometry for every context pill: a 24px box, centered icon, label and
+   remove button, rounded-lg (8px) on every pill. The surface is the design
+   system's selected item (accent tint, normal text), and Obsidian's tag pill
+   brings its own padding, content margin and icon margin, so all are reset. */
+.vink-attachments .vink-context-pill,
+.vink-selections .vink-context-pill,
+.vink-message-attachments .vink-context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: var(--radius-m);
+  background-color: var(--nav-item-background-selected, var(--background-modifier-hover));
+  color: var(--nav-item-color-selected, var(--text-normal));
+  font-size: var(--font-ui-smaller);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+
+.vink-context-pill.is-removable {
+  padding-inline-end: 4px;
+}
+
+.vink-context-pill svg.svg-icon {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  opacity: 1;
+}
+
+.vink-context-pill .vink-pill-logo {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.vink-context-pill .multi-select-pill-content {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-context-pill .multi-select-pill-remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+}
+
+.vink-context-pill .multi-select-pill-remove-button svg {
+  width: 12px;
+  height: 12px;
+}
+
+.vink-context-pill .multi-select-pill-remove-button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.vink-draft {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+}
+
+.vink-draft .suggestion-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-draft-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+}
+
+.vink-composer-input {
+  display: flex;
+  min-width: 0;
+}
+
+.vink-input {
+  width: 100%;
+  min-height: 48px;
+  max-height: 192px;
+  resize: none;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 14px 16px 8px;
+  font-size: var(--font-ui-medium);
+  line-height: 20px;
+  color: var(--text-normal);
+}
+
+.vink-input:focus {
+  box-shadow: none;
+}
+
+.vink-input::placeholder {
+  color: var(--text-faint);
+}
+
+.vink-input:hover,
+.vink-input:focus,
+.vink-input:focus-visible,
+.vink-input:active {
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  outline: none;
+  transition: none;
+}
+
+.vink-composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 10px 10px;
+}
+
+.vink-composer-toolbar .clickable-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.vink-composer-toolbar .clickable-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vink-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  min-width: 0;
+}
+
+.vink-hint {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vink-tool-separator {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--size-2-1);
+  background: var(--background-modifier-border);
+}
+
+.vink-hint[hidden] {
+  display: none;
+}
+
+.vink-trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+}
+
+.vink-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-m);
+  color: var(--text-on-accent);
+  transition:
+    transform var(--anim-duration-fast) var(--anim-motion-spring),
+    box-shadow var(--anim-duration-moderate) var(--anim-motion-smooth),
+    background-color var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-send:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.vink-send svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vink-send.is-ready {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--interactive-accent) 35%, transparent),
+    0 4px 18px -4px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.vink-send:disabled {
+  opacity: 0.5;
+}
+
+.vink-context {
+  color: var(--text-muted);
+  transition: color var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-context-ring circle:last-child {
+  transition: stroke-dashoffset var(--anim-duration-moderate) var(--anim-motion-smooth);
+}
+
+.vink-context-ring {
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg);
+}
+
+.vink-context.is-warning {
+  color: var(--text-warning);
+}
+
+.vink-context:disabled {
+  opacity: 0.6;
+}
+
+/* THE CONTEXT CARD (cloud CanvasContextIndicator): the same rows the cloud's
+   hover card draws, above the ring and right-aligned to it. It lives on the
+   body, outside the composer's clipping, and positions itself in viewport
+   coordinates. */
+.vink-context-card {
+  position: fixed;
+  z-index: var(--layer-popover);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 288px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-l);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+}
+
+.vink-context-card.is-open {
+  display: flex;
+  animation: vink-context-card-in var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-context-card-head,
+.vink-context-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vink-context-card-row[hidden] {
+  display: none;
+}
+
+.vink-context-card-title {
+  font-weight: 500;
+}
+
+.vink-context-card-label {
+  color: var(--text-muted);
+}
+
+.vink-context-card-value {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.vink-context-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+}
+
+.vink-context-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  transition: width var(--vk-duration-layout) var(--vk-ease-emphasized);
+}
+
+@keyframes vink-context-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The loading glyph. The class sits on the host (send button, trace icon
+   slot) and only the glyph turns; the host itself never rotates. */
+.vink-spin > svg {
+  animation: vink-spin 1s linear infinite;
+}
+
+.vink-composer-footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px var(--size-4-4) var(--size-4-2);
+}
+
+/* Picker trigger: the web ghost button (h-8 px-2 text-xs, bg
+   transparent, muted foreground, hover fills muted/60). */
+.vink-composer-footer .text-icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  max-width: 208px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  transition:
+    background-color var(--anim-duration-fast) var(--anim-motion-smooth),
+    color var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-composer-footer .text-icon-button:hover:not(:disabled),
+.vink-composer-footer .text-icon-button[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--background-modifier-hover) 60%, transparent);
+  color: var(--text-normal);
+}
+
+.vink-composer-footer .text-icon-button:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+}
+
+.vink-composer-footer .text-icon-button:disabled {
+  opacity: 0.5;
+}
+
+.vink-composer-footer .text-icon-button svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+.vink-chip-chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.vink-chip-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Picker count badge: size-4 round, primary fill, 2xs semibold tabular. */
+.vink-count-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 11px;
+  font-weight: var(--font-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The hidden attribute must win over the inline-flex display: without this,
+   the badge shows at zero (the UA [hidden] rule loses to a class rule). */
+.vink-count-badge[hidden] {
+  display: none;
+}
+
+.vink-composer-footer.is-hidden {
+  display: none;
+}
+
+.vink-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.vink-composer-footer .text-icon-button[hidden] {
+  display: none;
+}
+
+.vink-button-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-popover {
+  position: absolute;
+  left: calc(-1 * var(--border-width));
+  right: calc(-1 * var(--border-width));
+  bottom: calc(100% + var(--size-4-2));
+  z-index: var(--layer-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 256px;
+  max-width: none;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+}
+
+.vink-popover:not(.is-open) {
+  display: none;
+}
+
+.vink-popover.is-open {
+  transform-origin: bottom center;
+  animation: vink-pop-in var(--anim-duration-moderate) var(--anim-motion-spring);
+}
+
+/* Selector panels keep a fixed frame: rows never make it grow or shrink, and
+   the list scrolls inside (the flex column gives the listbox the leftover
+   height with min-height: 0). */
+.vink-popover--fixed {
+  height: 384px;
+}
+
+.vink-popover [hidden] {
+  display: none;
+}
+
+.vink-popover-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 6px;
+}
+
+.vink-popover-header .vink-popover-title {
+  padding: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.vink-popover-scope {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  text-align: right;
+}
+
+.vink-popover-search {
+  padding: 0 2px 4px;
+}
+
+.vink-popover-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Section headings inside the list, as the web provider groups
+   (text-2xs font-semibold muted-foreground px-1.5 py-0.5, divider on top of
+   each section after the first). */
+.vink-popover-section-title {
+  padding: 2px 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--font-semibold);
+  line-height: 16px;
+}
+
+.vink-popover-section-title:not(:first-child) {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
+}
+
+.vink-popover-footer {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
+}
+
+.vink-popover-footer .text-icon-button {
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  transition:
+    background-color var(--anim-duration-fast) var(--anim-motion-smooth),
+    color var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-popover-footer .text-icon-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--background-modifier-hover) 70%, transparent);
+  color: var(--text-normal);
+}
+
+.vink-popover-footer .text-icon-button svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+/* Action rows (Attach all / Detach all agents) between the list and the footer. */
+.vink-popover-actions .text-icon-button {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.vink-popover-actions .text-icon-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--background-modifier-hover) 50%, transparent);
+  color: var(--text-normal);
+}
+
+.vink-popover-actions .text-icon-button:disabled {
+  opacity: 0.5;
+}
+
+.vink-popover .suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text-normal);
+  font-size: 14px;
+  transition:
+    background-color var(--anim-duration-fast) var(--anim-motion-smooth),
+    color var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.vink-popover .suggestion-item:hover {
+  background: color-mix(in srgb, var(--background-modifier-hover) 70%, transparent);
+}
+
+.vink-popover .suggestion-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vink-popover .suggestion-title,
+.vink-popover .suggestion-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-popover .suggestion-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+.vink-popover .suggestion-item.is-selected {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.vink-popover .suggestion-item.is-disabled {
+  opacity: 0.55;
+}
+
+.vink-popover .suggestion-empty {
+  padding: 20px 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* The loading spinner replaces the list while the catalog loads, as the web
+   pickers do (min-h-24 centered trio). */
+.vink-popover .suggestion-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  color: var(--text-muted);
+}
+
+/* Fixed-frame panels: the spinner and the empty state fill the whole
+   listbox area instead of hugging the top. */
+.vink-popover--fixed .suggestion-loading,
+.vink-popover--fixed .suggestion-empty {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.vink-popover .suggestion-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 8px;
+  border-radius: 8px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.vink-popover .suggestion-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+
+.vink-popover .suggestion-flair {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  font-size: var(--font-ui-smaller);
+}
+
+.vink-popover .suggestion-flair svg {
+  width: 14px;
+  height: 14px;
+  color: var(--interactive-accent);
+}
+
+.vink-pick-logo,
+.vink-pill-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-s);
+  object-fit: cover;
+}
+
+.vink-pill-logo {
+  width: 16px;
+  height: 16px;
+}
+
+.vink-popover-title {
+  padding: var(--size-2-2) var(--size-4-2) var(--size-2-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+}
+
+.vink-question-input {
+  width: 100%;
+}
+
+.vink-conversation .empty-state {
+  position: absolute;
+  animation: vink-fade var(--anim-duration-moderate) var(--anim-motion-smooth);
+}
+
+.vinkius-chat .is-hidden {
+  display: none;
+}
+
+@keyframes vink-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vink-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vink-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vink-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vink-spin > svg {
+    animation: none;
+  }
+  .vink-message,
+  .vink-drafts:not(.is-empty),
+  .vink-attachments:not(.is-empty),
+  .vink-selections:not(.is-empty),
+  .vink-popover.is-open,
+  .vink-context-card.is-open,
+  .vink-conversation .empty-state {
+    animation: none;
+  }
+  .vink-composer,
+  .vink-send,
+  .vink-context,
+  .vink-context-ring circle:last-child,
+  .vink-context-progress-fill,
+  .vink-composer-footer .text-icon-button,
+  .vink-scroll-bottom {
+    transition: none;
+  }
+  .vink-send:not(:disabled):active {
+    transform: none;
+  }
+}
+
+.vink-sb {
+  --vk-sb-row: 28px;
+  --vk-sb-scroller: 10px;
+  --vk-sb-content: 8px;
+  --vk-sb-radius: 4px;
+  --vk-sb-name: var(--text-normal);
+  --vk-sb-muted: color-mix(in srgb, var(--text-normal) 70%, transparent);
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  background: var(--background-secondary);
+  color: var(--vk-sb-name);
+  font-size: 13px;
+}
+
+/* Obsidian pads every .view-content (12px sides, 32px bottom). The pane owns
+   its own insets, so the native padding must come off. */
+.workspace-leaf-content .view-content.vink-sb {
+  padding: 0;
+  padding-bottom: var(--safe-area-inset-bottom, 0px);
+}
+
+.vink-sb svg {
+  stroke-width: 2;
+}
+
+.vink-sb-header {
+  display: flex;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 8px;
+}
+
+/* The brand group leads the pane: wordmark, separator, title. */
+.vink-sb-brand {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.vink-sb-logo {
+  height: 16px;
+  flex-shrink: 0;
+  object-fit: contain;
+  cursor: pointer;
+  transition: opacity 100ms ease-in-out;
+}
+
+.vink-sb-logo:hover {
+  opacity: 0.8;
+}
+
+.vink-sb-logo:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+  border-radius: 2px;
+}
+
+.vink-sb-sep {
+  width: 1px;
+  height: 16px;
+  flex-shrink: 0;
+  background: var(--background-modifier-border);
+}
+
+/* The wordmark bytes never land: the pane rides the title alone. */
+.vink-sb-brand.is-bare .vink-sb-logo,
+.vink-sb-brand.is-bare .vink-sb-sep {
+  display: none;
+}
+
+.vink-sb-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vk-sb-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-sb-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.vink-head-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 25px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-s, 4px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--vk-sb-muted);
+  opacity: 0.85;
+  cursor: pointer;
+  transition:
+    background-color 100ms ease-in-out,
+    opacity 100ms ease-in-out;
+}
+
+.vink-head-btn > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vink-head-btn:hover {
+  background: var(--background-modifier-hover);
+  opacity: 1;
+}
+
+.vink-head-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+}
+
+.vink-sb-content {
+  position: relative;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px var(--vk-sb-scroller) 20px;
+  scroll-padding-block: 8px;
+}
+
+.vink-folder-body,
+.vink-pinned-list {
+  position: relative;
+}
+
+.vink-sb .vink-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: var(--vk-sb-row);
+}
+
+.vink-section + .vink-space {
+  margin-top: 8px;
+}
+
+.vink-section {
+  margin-inline: calc(-1 * var(--vk-sb-scroller));
+  padding: 0 var(--vk-sb-scroller) 4px;
+  border-bottom: 1px solid var(--divider-color, var(--background-modifier-border));
+}
+
+.vink-sb .nav-file {
+  position: relative;
+}
+
+.vink-sb .nav-file-title,
+.vink-sb .nav-folder-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  height: var(--vk-sb-row);
+  min-height: var(--vk-sb-row);
+  padding: 0 var(--vk-sb-content);
+  border-radius: var(--vk-sb-radius);
+  color: var(--vk-sb-name);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: normal;
+  cursor: pointer;
+  transition: background-color 100ms ease-in-out;
+}
+
+.vink-sb .nav-file-title:hover,
+.vink-sb .nav-folder-title:hover {
+  background: var(--background-modifier-hover);
+  color: var(--vk-sb-name);
+}
+
+.vink-sb .nav-file.is-active > .nav-file-title {
+  background: var(--text-selection, var(--nav-item-background-selected));
+  color: var(--vk-sb-name);
+}
+
+/* The reference keeps a second selection state for the unfocused pane
+   (--nn-computed-navitem-selected-inactive-bg): the selection falls back to
+   the hover surface while the chat/editor owns the focus. */
+.vink-sb:not(:focus-within) .nav-file.is-active > .nav-file-title {
+  background: var(--background-modifier-hover);
+}
+
+.vink-sb .nav-file-title-content {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-sb .nav-file-title:focus-visible,
+.vink-sb .nav-folder-title:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+}
+
+.vink-sb .nav-file,
+.vink-sb .nav-folder {
+  user-select: none;
+  contain: layout style;
+}
+
+.vink-folder-count {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  margin-right: -2px;
+  padding: 0 6px;
+  min-width: 20px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vk-sb-muted);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 100ms ease-in-out;
+}
+
+.vink-sb .nav-folder-title:hover .vink-folder-count {
+  opacity: 0;
+}
+
+.vink-sb .nav-folder-title > .nav-folder-title-content {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-folder-actions {
+  position: absolute;
+  top: 50%;
+  right: var(--vk-sb-content);
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  transform: translateY(-50%);
+}
+
+.vink-folder-action {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--vk-duration-fast) var(--vk-ease-standard),
+    visibility var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-folder-actions .vink-folder-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--vk-sb-muted);
+}
+
+.vink-folder-actions .vink-folder-action:hover {
+  background: var(--background-modifier-hover);
+}
+
+.vink-folder-actions .vink-folder-action:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+}
+
+.vink-folder-actions .vink-folder-action > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vink-sb .nav-folder-title:hover .vink-folder-action,
+.vink-sb .nav-folder-title:focus-within .vink-folder-action {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* THE ROW'S BUSY STATE: while a space's first page is in flight, one small
+   spinner takes the actions' place on the right of its own row. The load
+   belongs to the row alone: the pane and every other row stay put. */
+.vink-sb .vink-sb-folder > .vink-loader {
+  position: absolute;
+  top: 50%;
+  right: var(--vk-sb-content);
+  transform: translateY(-50%);
+  color: var(--vk-sb-muted);
+}
+
+.vink-folder-glyph {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  color: var(--vk-space-color, var(--vk-sb-muted));
+}
+
+.vink-folder-glyph > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vink-title-btn {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 0;
+  min-height: var(--vk-sb-row);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vink-title-content {
+  position: relative;
+}
+
+/* Optical centering: the line box is already centered, but the font's lowercase
+   ink sits 2px below it (the reference has the same 2px). Lift the ink so it
+   lands on the row's vertical center. */
+.vink-title-content,
+.vink-sb .nav-folder-title-content,
+.vink-folder-static .vink-folder-label,
+.vink-sb-footer-label,
+.vink-utility-row .vink-title-rest,
+.vink-more-row .vink-title-rest {
+  transform: translateY(-2px);
+}
+
+.vink-title-rest {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: inherit;
+}
+
+.vink-title-track {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  gap: 16px;
+  color: var(--text-muted);
+}
+
+.vink-title-track > span {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+
+.vink-row.has-marquee:hover .vink-title-rest {
+  visibility: hidden;
+}
+
+.vink-row.has-marquee:hover .vink-title-track {
+  display: flex;
+  animation:
+    vink-marquee var(--vk-marquee-ms, 3000ms) linear infinite,
+    vink-marquee-fade var(--vk-marquee-ms, 3000ms) linear infinite;
+}
+
+@keyframes vink-marquee {
+  to {
+    transform: translateX(var(--vk-marquee-dist, -100%));
+  }
+}
+
+@keyframes vink-marquee-fade {
+  from {
+    color: var(--text-muted);
+  }
+  to {
+    color: var(--text-faint);
+  }
+}
+
+.vink-row-trail {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--size-2-1);
+  margin-left: 8px;
+}
+
+.vink-row .vink-row-menu,
+.vink-row .vink-pin-btn {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--vk-duration-fast) var(--vk-ease-standard),
+    visibility var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-row:hover .vink-row-menu,
+.vink-row:hover .vink-pin-btn,
+.vink-row:focus-within .vink-row-menu,
+.vink-row:focus-within .vink-pin-btn {
+  opacity: 1;
+  visibility: visible;
+}
+
+.vink-pin-btn.is-pinned {
+  opacity: 1;
+  visibility: visible;
+  color: var(--interactive-accent);
+}
+
+.vink-pin-btn > svg + svg {
+  display: none;
+}
+
+.vink-pin-lead {
+  margin-right: 6px;
+}
+
+.vink-row-menu,
+.vink-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--vk-sb-muted);
+}
+
+.vink-row-menu {
+  position: absolute;
+  inset: 0;
+}
+
+.vink-row-menu > svg,
+.vink-pin-btn > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vink-row-menu:hover,
+.vink-pin-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.vink-row-menu:focus-visible,
+.vink-pin-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+}
+
+.vink-pin-btn.is-pinned:hover {
+  color: var(--interactive-accent);
+}
+
+.vink-trail-slot {
+  position: relative;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+}
+
+.vink-row-time {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--vk-sb-muted);
+  white-space: nowrap;
+}
+
+.vink-sb .vink-row:hover .vink-row-time,
+.vink-sb .vink-row:focus-within .vink-row-time {
+  display: none;
+}
+
+/* THE LIST LOADER: the sidebar's one glyph, centered in the pane while no
+   data has landed yet. Every load after the first paint fills its rows in
+   place, never under a spinner. */
+.vink-loader {
+  display: flex;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  animation: vink-spin 1s linear infinite;
+}
+
+.vink-loader.is-lg {
+  width: 18px;
+  height: 18px;
+}
+
+.vink-loader > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The pane's padding is asymmetric (8px top, 20px bottom); anchoring to the
+   padding box is what puts the spinner on the pane's true center. */
+.vink-sb-loading {
+  color: var(--vk-sb-muted);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes vink-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* THE LIVE LABEL'S SHEEN (cloud index.css:1626-1652, text-sheen): full-strength
+   text with a band of light travelling across the glyphs, drawn only through
+   the text (background-clip). The band's ink follows the vinkius-ink law
+   (index.css:4054-4060): the brand mixed into the foreground in light mode,
+   the brand itself in dark. */
+.vink-sheen {
+  --vink-sheen-ink: color-mix(in oklab, var(--vink-brand, #ff5722) 32%, var(--text-normal));
+  display: inline-block;
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--text-normal) 62%, transparent) 0%,
+    color-mix(in srgb, var(--text-normal) 62%, transparent) 38%,
+    var(--text-normal) 47%,
+    var(--vink-sheen-ink) 50%,
+    var(--text-normal) 53%,
+    color-mix(in srgb, var(--text-normal) 62%, transparent) 62%,
+    color-mix(in srgb, var(--text-normal) 62%, transparent) 100%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: vink-sheen 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+body.theme-dark .vink-sheen {
+  --vink-sheen-ink: var(--vink-brand, #ff5722);
+}
+
+@keyframes vink-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vink-loader {
+    animation: none;
+  }
+  .vink-sheen {
+    animation: none;
+    color: var(--text-normal);
+    background-image: none;
+  }
+}
+
+.vink-sb-footer {
+  flex-shrink: 0;
+  padding: 8px var(--vk-sb-scroller) 2px;
+}
+
+.vink-sb-footer-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  height: var(--vk-sb-row);
+  min-height: var(--vk-sb-row);
+  margin-bottom: 15px;
+  padding: 0 var(--vk-sb-content);
+  border: 0;
+  border-radius: var(--vk-sb-radius);
+  background: none;
+  box-shadow: none;
+  color: var(--vk-sb-name);
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 100ms ease-in-out;
+}
+
+.vink-sb-footer-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.vink-sb-footer-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus, var(--interactive-accent));
+}
+
+.vink-footer-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--vk-sb-muted);
+}
+
+.vink-footer-icon > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vink-footer-label {
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.vink-empty {
+  margin: 0;
+  padding: var(--vk-sb-content);
+  color: var(--vk-sb-muted);
+  font-size: 13px;
+  line-height: normal;
+}
+
+.vink-date-group + .vink-date-group {
+  margin-top: 8px;
+}
+
+.vink-date-head {
+  padding: 8px var(--vk-sb-content) 4px calc(var(--vk-sb-content) + 24px);
+  color: var(--vk-sb-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.vink-folder-static {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: var(--vk-sb-row);
+  min-height: var(--vk-sb-row);
+  padding: 0 var(--vk-sb-content);
+  border-radius: var(--vk-sb-radius);
+  color: var(--vk-sb-name);
+  font-size: 13px;
+}
+
+.vink-folder-static .vink-folder-label {
+  color: inherit;
+  font-weight: 400;
+  font-size: inherit;
+}
+
+.vink-row-glyph {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  color: var(--vk-sb-muted);
+}
+
+.vink-row-glyph > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vinkius-prompt input {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.vinkius-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Confirm/prompt dialogs: same type scale as the split-surface dialogs so the
+   heading never falls back to raw browser h2 defaults. The primary action is
+   the last (right-most) button, created after Cancel. */
+.vinkius-confirm,
+.vinkius-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.vinkius-confirm p,
+.vinkius-prompt p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: var(--line-height-normal);
+}
+
+.vinkius-confirm .vinkius-modal-actions,
+.vinkius-prompt .vinkius-modal-actions {
+  margin-top: var(--size-4-4);
+}
+
+.vinkius-login-code {
+  padding: 12px 0;
+  text-align: center;
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-bold);
+  letter-spacing: 0.1em;
+}
+
+.vinkius-login-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.vink-sb .nav-file.is-dragging {
+  opacity: 0.4;
+}
+
+.vink-sb.is-dragging .vink-row,
+.vink-sb.is-dragging .nav-file-title,
+.vink-sb.is-dragging .nav-folder-title {
+  user-select: none;
+}
+
+.vink-sb .nav-file.drop-before::before {
+  content: '';
+  position: absolute;
+  left: var(--vk-sb-scroller);
+  right: var(--vk-sb-scroller);
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--interactive-accent);
+}
+
+.vink-sb .nav-folder.drop-highlight > .nav-folder-title {
+  background: var(--background-modifier-hover);
+}
+
+.vink-drop-end {
+  height: 4px;
+  cursor: copy;
+}
+
+.vink-drop-end.is-target {
+  background: var(--background-modifier-hover);
+  box-shadow: inset 0 1px 0 var(--interactive-accent);
+}
+
+.vink-utility-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: var(--vk-sb-row);
+  min-height: var(--vk-sb-row);
+  padding: 0 var(--vk-sb-content) 0 calc(var(--vk-sb-content) + 24px);
+  border-radius: var(--vk-sb-radius);
+  color: var(--vk-sb-name);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 100ms ease-in-out;
+}
+
+.vink-utility-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.vink-more-row {
+  display: flex;
+  width: 100%;
+  height: var(--vk-sb-row);
+  align-items: center;
+  gap: 0;
+  padding: 0 var(--vk-sb-content);
+  border: 0;
+  border-radius: var(--vk-sb-radius);
+  background: transparent;
+  box-shadow: none;
+  color: var(--vk-sb-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vink-more-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.vink-more-row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.vink-sentinel {
+  height: 1px;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.vink-modal-spotlight {
+  width: 576px;
+  max-width: calc(100vw - 48px);
+}
+
+/* New space / edit space dialog. A split surface: the chosen color paints the
+ * left stage, the form keeps the native Obsidian type scale and controls. */
+
+.vink-modal-name {
+  width: 760px;
+  max-width: calc(100vw - 48px);
+  padding: 0;
+}
+
+.vink-modal-name .modal-close-button,
+.vink-modal-name .modal-header-button {
+  display: none;
+}
+
+/* Obsidian always mounts an empty .modal-header on every Modal, carrying a
+   margin-bottom that leaves a gap above the split surface. The dialog sets
+   its own aria-label, so the header has nothing to carry here. */
+.vink-modal-name .modal-header {
+  display: none;
+}
+
+.vink-name-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  min-height: 440px;
+  overflow: visible;
+}
+
+.vink-name-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-4);
+  overflow: hidden;
+  border-radius: var(--modal-radius, var(--radius-l)) 0 0 var(--modal-radius, var(--radius-l));
+  background: var(--interactive-accent);
+  color: var(--vk-brand-ink, var(--text-on-accent));
+  padding: var(--size-4-10) var(--size-4-8);
+  transition:
+    background-color var(--vk-duration-layout) var(--vk-ease-emphasized),
+    color var(--vk-duration-layout) var(--vk-ease-emphasized);
+}
+
+.vink-name-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(80% 55% at 50% 0%, var(--vk-brand-glow, transparent), transparent 70%);
+  transition: background var(--vk-duration-layout) var(--vk-ease-emphasized);
+}
+
+.vink-name-tile {
+  position: relative;
+  display: flex;
+  width: 104px;
+  height: 104px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+  transition:
+    background-color var(--vk-duration-layout) var(--vk-ease-emphasized),
+    box-shadow var(--vk-duration-layout) var(--vk-ease-emphasized);
+}
+
+.vink-name-tile > svg {
+  width: 52px;
+  height: 52px;
+}
+
+.vink-name-copy {
+  position: relative;
+  text-align: center;
+}
+
+.vink-name-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.vink-name-desc {
+  margin: var(--size-4-2) 0 0;
+  max-width: 28ch;
+  color: color-mix(in srgb, currentColor 88%, transparent);
+  font-size: var(--font-ui-smaller);
+  line-height: var(--line-height-normal);
+}
+
+.vink-name-form {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: var(--size-4-6);
+}
+
+.vink-dialog-title {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.vink-dialog-sub {
+  margin: var(--size-4-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: var(--line-height-normal);
+}
+
+.vink-name-fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--size-4-5);
+  padding-top: var(--size-4-5);
+}
+
+.vink-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  min-width: 0;
+}
+
+.vink-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+}
+
+.vink-field-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+}
+
+.vink-field-hint {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.vink-char-counter {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.vink-char-counter.is-at-limit {
+  color: var(--text-error);
+  font-weight: var(--font-semibold);
+}
+
+.vink-name-input {
+  width: 100%;
+}
+
+.vink-swatches {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--size-2-2);
+  max-width: 272px;
+}
+
+.vink-swatch {
+  position: relative;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.vink-swatch .vink-swatch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vink-swatch-dot {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--vk-swatch, transparent);
+  color: var(--vk-swatch-ink, #ffffff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-normal) 12%, transparent);
+  transition:
+    transform var(--vk-duration-fast) var(--vk-ease-emphasized),
+    box-shadow var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-swatch:hover .vink-swatch-dot {
+  transform: scale(1.1);
+}
+
+.vink-swatch .vink-swatch-input:checked + .vink-swatch-dot {
+  box-shadow:
+    inset 0 0 0 2px var(--modal-background, var(--background-primary)),
+    0 0 0 2px var(--text-normal);
+}
+
+.vink-swatch-input:focus-visible + .vink-swatch-dot {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 3px;
+}
+
+.vink-swatch-check {
+  display: flex;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--vk-duration-fast) var(--vk-ease-standard),
+    transform var(--vk-duration-fast) var(--vk-ease-emphasized);
+}
+
+.vink-swatch-check > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vink-swatch-input:checked + .vink-swatch-dot .vink-swatch-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.vink-swatch.is-none .vink-swatch-dot {
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+.vink-swatch.is-none:hover .vink-swatch-dot {
+  color: var(--text-normal);
+}
+
+.vink-swatch-slash {
+  display: flex;
+}
+
+.vink-swatch-slash > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vink-tags {
+  display: flex;
+  width: 100%;
+  min-height: var(--input-height);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-1);
+  border: var(--input-border-width, 1px) solid var(--background-modifier-border);
+  border-radius: var(--input-radius, var(--radius-s));
+  background: var(--background-modifier-form-field);
+  padding: 2px 5px;
+  cursor: text;
+  transition:
+    border-color var(--vk-duration-fast) var(--vk-ease-standard),
+    box-shadow var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-tags:hover {
+  border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+.vink-tags:focus-within {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+}
+
+.vink-tag-chip {
+  display: inline-flex;
+  max-width: 100%;
+  height: 24px;
+  align-items: center;
+  gap: var(--size-2-1);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--vk-tag-tint, var(--interactive-accent)) 16%, var(--background-modifier-form-field));
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  line-height: 1;
+  padding: 0 3px 0 9px;
+  transition: box-shadow var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-tag-chip.is-entering {
+  animation: vink-tag-pop 180ms var(--vk-ease-emphasized);
+}
+
+.vink-tag-chip.is-flash {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vk-tag-tint, var(--interactive-accent)) 32%, transparent);
+}
+
+.vink-tag-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-tags .vink-tag-remove {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--vk-duration-fast) var(--vk-ease-standard),
+    color var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-tags .vink-tag-remove:hover {
+  background: color-mix(in srgb, var(--vk-tag-tint, var(--interactive-accent)) 20%, transparent);
+  color: var(--text-normal);
+}
+
+.vink-tags .vink-tag-remove:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+.vink-tags .vink-tag-remove > svg {
+  width: 12px;
+  height: 12px;
+}
+
+.vink-tags .vink-tag-input {
+  flex: 1 1 120px;
+  width: 0;
+  min-width: 96px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-tight);
+  padding: 0 2px;
+}
+
+.vink-tags .vink-tag-input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.vink-tags .vink-tag-input::placeholder {
+  color: var(--input-placeholder-color, var(--text-faint));
+}
+
+.vink-suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+}
+
+.vink-suggest-row.is-empty {
+  display: none;
+}
+
+.vink-suggest-row .vink-suggestion {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: var(--size-2-1);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  padding: 0 9px 0 7px;
+  transition:
+    border-color var(--vk-duration-fast) var(--vk-ease-standard),
+    background-color var(--vk-duration-fast) var(--vk-ease-standard),
+    color var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-suggest-row .vink-suggestion:hover {
+  border-color: color-mix(in srgb, var(--vk-tag-tint, var(--interactive-accent)) 40%, var(--background-modifier-border));
+  background: color-mix(in srgb, var(--vk-tag-tint, var(--interactive-accent)) 8%, transparent);
+  color: var(--text-normal);
+}
+
+.vink-suggest-row .vink-suggestion:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.vink-suggestion-plus {
+  display: flex;
+  color: var(--text-faint);
+}
+
+.vink-suggest-row .vink-suggestion:hover .vink-suggestion-plus {
+  color: var(--vk-tag-tint, var(--interactive-accent));
+}
+
+.vink-suggestion-plus > svg {
+  width: 12px;
+  height: 12px;
+}
+
+.vink-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  border-top: 1px solid var(--background-modifier-border);
+  margin-top: auto;
+  padding-top: var(--size-4-4);
+}
+
+.vink-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-2-2);
+}
+
+.vink-dialog-actions .is-busy::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 9999px;
+  animation: vink-dialog-spin 700ms linear infinite;
+}
+
+@keyframes vink-tag-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vink-dialog-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .vink-modal-name {
+    width: 100vw;
+    max-width: 100vw;
+  }
+
+  .vink-name-dialog {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .vink-name-brand {
+    border-radius: var(--modal-radius, var(--radius-l)) var(--modal-radius, var(--radius-l)) 0 0;
+    gap: var(--size-4-3);
+    padding: var(--size-4-6) var(--size-4-5);
+  }
+
+  .vink-name-tile {
+    width: 72px;
+    height: 72px;
+  }
+
+  .vink-name-tile > svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .vink-name-form {
+    padding: var(--size-4-5);
+  }
+
+  .vink-swatches {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vink-tag-chip.is-entering {
+    animation: none;
+  }
+
+  .vink-swatch-dot,
+  .vink-swatch-check,
+  .vink-name-brand,
+  .vink-name-tile {
+    transition: none;
+  }
+}
+
+.vink-modal-stats {
+  width: 560px;
+  max-width: calc(100vw - 48px);
+}
+
+.vink-stats-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vink-stats-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vink-stats-loading {
+  margin: 0;
+  color: var(--vk-muted-fg);
+  font-size: 13px;
+}
+
+.vink-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.vink-stats-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--vk-border) 40%, transparent);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.vink-stats-value {
+  color: var(--vk-fg);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vink-stats-label {
+  color: var(--vk-muted-fg);
+  font-size: 11px;
+}
+
+.vink-stats-head {
+  margin: 4px 0 0;
+  color: var(--vk-muted-fg);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.vink-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vink-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.vink-stats-row:hover {
+  background: var(--vk-hover);
+}
+
+.vink-stats-row-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--vk-fg);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-stats-row-meta {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--vk-muted-fg) 60%, transparent);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vink-modal-share {
+  width: 440px;
+  max-width: calc(100vw - 48px);
+}
+
+.vink-share-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vink-share-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.vink-share-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.vink-share-link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.vink-share-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vink-share-minor {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--vk-muted-fg);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 8px;
+  transition:
+    color var(--vk-duration-fast) var(--vk-ease-standard),
+    background-color var(--vk-duration-fast) var(--vk-ease-standard);
+}
+
+.vink-share-minor:hover {
+  background: var(--vk-hover);
+  color: var(--vk-fg);
+}
+
+.vink-share-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.vink-share-error > p {
+  margin: 0;
+  color: var(--vk-destructive);
+  font-size: 13px;
+}
+
+.vink-modal-handoff {
+  width: 440px;
+  max-width: calc(100vw - 48px);
+}
+
+.vink-handoff-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vink-handoff-kicker {
+  margin: 0;
+  color: var(--vk-muted-fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.vink-handoff-caps {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vink-handoff-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--vk-border) 40%, transparent);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.vink-handoff-cap-title {
+  color: var(--vk-fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vink-handoff-cap-body {
+  color: var(--vk-muted-fg);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.vink-handoff-note {
+  margin: 8px 0 0;
+  color: var(--vk-muted-fg);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.vink-panel {
+  display: none;
+  position: fixed;
+  z-index: var(--layer-front, 1000);
+  max-width: 340px;
+  min-width: 220px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-l);
+}
+
+.vink-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vink-panel-group {
+  padding: 6px 8px 2px;
+  color: var(--text-faint);
+  font-size: 0.6875rem;
+  font-weight: var(--font-semibold);
+}
+
+.vink-panel-row {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vink-panel-row.is-active,
+.vink-panel-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.vink-panel-icon {
+  display: flex;
+  color: var(--text-muted);
+}
+
+.vink-panel-title {
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-panel-check {
+  display: flex;
+  color: var(--interactive-accent);
+}
+
+.vink-panel-empty {
+  padding: 8px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.vink-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--font-medium);
+  cursor: pointer;
+}
+
+.vink-text-button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.vink-text-button-icon {
+  display: flex;
+}
+
+.vink-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.vink-icon-button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.vink-button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.vink-button.is-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.vink-button.is-warning {
+  background: var(--color-red);
+  color: var(--text-on-accent);
+}
+
+.vink-pill {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  border-radius: var(--radius-m);
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  font-size: 0.75rem;
+}
+
+.vink-pill-icon {
+  display: flex;
+  color: var(--text-muted);
+}
+
+.vink-pill-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-pill-remove {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.vink-pill-remove:hover {
+  color: var(--text-normal);
+}
+
+.vink-input-line {
+  width: 100%;
+}
+
+.vink-empty-title {
+  color: var(--text-normal);
+  font-size: 0.875rem;
+  font-weight: var(--font-medium);
+}
+
+.vink-empty-hint {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.vink-modal-byok {
+  padding: var(--size-4-4);
+}
+
+.vink-byok-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.vink-byok-input {
+  width: 100%;
+}
+
+.vink-byok-key-actions {
+  display: flex;
+  gap: var(--size-4-2);
+  margin-top: var(--size-2-2);
+}
+
+/* Error/status messages: warning tone, never the destructive red reserved for
+ * actions that delete data. */
+.vink-byok-error {
+  min-height: 1em;
+  color: var(--text-warning, #e99a18);
+  font-size: var(--font-ui-smaller);
+}
+
+.vink-byok-error:not(:empty) {
+  margin-top: var(--size-2-2);
+}
+
+.vink-byok-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+.vink-byok-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.vink-byok-row-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vink-byok-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.vink-byok-model-name {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-weight: var(--font-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-byok-active {
+  color: var(--interactive-accent);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+}
+
+.vink-byok-row-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--size-2-2);
+}
+
+.vink-byok-row-controls button {
+  padding: 2px 6px;
+  font-size: var(--font-ui-smaller);
+}
+
+.vink-byok-costs {
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+.vink-byok-costs input {
+  flex: 1 1 0;
+}
+
+.vink-byok-check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.vink-byok-actions {
+  flex-wrap: wrap;
+  margin-top: var(--size-4-3);
+}
+
+/* Destructive actions sit on the left; the primary CTA owns the right edge. */
+.vink-byok-action-left {
+  margin-inline-end: auto;
+}
+
+/* Provider rows: full-width lines (~15px taller, per request) so the Manage
+ * button pins to the right edge. */
+.vink-byok-list .setting-item {
+  width: 100%;
+  border-top: none;
+  padding-top: calc(var(--size-4-2) + 7px);
+  padding-bottom: calc(var(--size-4-2) + 7px);
+}
+
+.vink-byok-list .setting-item-control {
+  margin-inline-start: auto;
+}
+
+/* Provider logos: one light and one dark image per box; the theme picks.
+ * The img-prefixed selectors keep the toggle ahead of theme rules that style
+ * every modal image. */
+img.vink-provider-logo-light {
+  display: block;
+  object-fit: contain;
+}
+
+img.vink-provider-logo-dark {
+  display: none;
+  object-fit: contain;
+}
+
+body.theme-dark img.vink-provider-logo-light {
+  display: none;
+}
+
+body.theme-dark img.vink-provider-logo-dark {
+  display: block;
+}
+
+.vink-provider-logo-letter {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-s);
+  font-weight: var(--font-medium);
+}
+
+/* BYOK preset tiles: brand color surface with the provider logo and label.
+ * Fixed four-up columns so the labels never wrap across neighbors, and the logo
+ * box is hard-bounded so oversized brand assets stay contained. */
+.vink-byok-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--size-2-3);
+}
+
+.vink-byok-tile {
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition: filter var(--duration-fast, 120ms) ease;
+}
+
+.vink-byok-tile:hover {
+  filter: brightness(1.08);
+}
+
+.vink-byok-tile.is-selected {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+.vink-byok-tile-logo {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vink-byok-tile-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.vink-byok-tile-label {
+  width: 100%;
+  overflow: hidden;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-byok-tile-note {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* Create-provider wizard: two stacked step panels plus a pill indicator. */
+.vink-byok-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+  min-width: 0;
+}
+
+.vink-byok-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Wizard stepper: three labelled steps joined by a connector that fills as the
+   user advances. Labels only, never numbers. */
+.vink-byok-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  min-width: 0;
+}
+
+.vink-byok-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  padding: 4px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9999px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+}
+
+.vink-byok-step.is-active {
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.vink-byok-step.is-done {
+  border-color: var(--interactive-accent);
+  color: var(--text-accent);
+}
+
+.vink-byok-step-line {
+  flex: 1 1 0;
+  min-width: 12px;
+  height: 1px;
+  background: var(--background-modifier-border);
+}
+
+.vink-byok-step-line.is-filled {
+  background: var(--interactive-accent);
+}
+
+.vink-byok-panel-connection .vink-name-fields {
+  gap: var(--size-4-3);
+}
+
+.vink-byok-panel-title {
+  margin: 0 0 var(--size-2-2);
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+.vink-byok-panel-models .vink-name-fields {
+  gap: var(--size-4-3);
+}
+
+.vink-byok-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vink-byok-drafts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+}
+
+.vink-byok-draft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  padding: var(--size-2-3) var(--size-2-4);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.vink-byok-draft-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vink-byok-draft-main .vink-field-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Brand strip: the provider name above the dialog content, no logo. */
+.vink-byok-brand-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+}
+
+.vink-byok-brand-name {
+  font-weight: var(--font-medium);
+}
+
+/* Key guide: brand header, console path chip, dotted steps, console link. */
+.vink-byok-guide-header {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+}
+
+.vink-byok-guide-brand {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-s);
+}
+
+.vink-byok-guide-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.vink-byok-guide-path {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+}
+
+.vink-byok-guide-label {
+  margin: var(--size-4-2) 0 0;
+  font-size: var(--font-ui-medium);
+}
+
+.vink-byok-guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vink-byok-guide-steps li {
+  display: flex;
+  gap: var(--size-2-3);
+  align-items: flex-start;
+}
+
+.vink-byok-step-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+
+.vink-byok-guide-link {
+  color: var(--text-accent);
+}
+
+/* Quick Ask: the inline panel over the note. */
+.vink-quick-ask {
+  padding: var(--size-4-3);
+}
+
+.vink-quick-ask-question {
+  width: 100%;
+  margin-bottom: var(--size-4-2);
+}
+
+.vink-quick-ask-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-2);
+}
+
+.vink-quick-ask-note {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.vink-quick-ask-answer {
+  min-height: 96px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  white-space: pre-wrap;
+}
+
+.vink-quick-ask-answer.markdown-rendered {
+  white-space: normal;
+}
+
+.vink-quick-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+.vink-quick-ask-hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.vink-quick-turn {
+  margin-bottom: var(--size-4-3);
+}
+
+.vink-turn-question {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-bottom: var(--size-4-1);
+  white-space: pre-wrap;
+}
+
+.vink-turn-answer.markdown-rendered {
+  white-space: normal;
+}
+
+/* ------------------------------------------------------ knowledge panel */
+/* The Phase 3 vitrine: a flex pane that mirrors .vink-sb's surface, cards and
+   hover language, so the library reads like the rest of the rail. */
+
+.vink-kb {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+.workspace-leaf-content .view-content.vink-kb {
+  padding: 0;
+  padding-bottom: var(--safe-area-inset-bottom, 0px);
+}
+
+.vink-kb svg {
+  stroke-width: 2;
+}
+
+.vink-kb-head {
+  display: flex;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.vink-kb-title {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.vink-kb-title svg {
+  flex-shrink: 0;
+}
+
+.vink-kb-plan {
+  flex-shrink: 0;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.vink-kb-usage {
+  padding: 0 12px 4px;
+}
+
+.vink-kb-usage,
+.vink-kb-counts {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.vink-kb-upgrade {
+  margin-top: 2px;
+  color: var(--text-warning);
+}
+
+.vink-kb-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 8px;
+}
+
+.vink-kb-search {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-primary);
+}
+
+.vink-kb-search:focus-within {
+  border-color: var(--interactive-accent);
+}
+
+.vink-kb-search svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.vink-kb-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+.vink-kb-search input::placeholder {
+  color: var(--text-faint);
+}
+
+.vink-kb-sync {
+  flex-shrink: 0;
+}
+
+.vink-kb-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.vink-kb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-primary);
+}
+
+.vink-kb-row-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vink-kb-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vink-kb-meta,
+.vink-kb-snippet,
+.vink-kb-error-text {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.vink-kb-snippet {
+  white-space: pre-wrap;
+}
+
+.vink-kb-error-text {
+  color: var(--text-error);
+}
+
+.vink-kb-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.vink-kb-detail {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+}
+
+.vink-kb-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.vink-kb-spin svg {
+  animation: vink-kb-spin 1.2s linear infinite;
+}
+
+@keyframes vink-kb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Status colours: the ready, the work in flight, the failed. */
+.vink-pill-ready {
+  color: var(--text-success);
+}
+
+.vink-pill-ingesting {
+  color: var(--text-muted);
+}
+
+.vink-pill-failed {
+  color: var(--text-error);
+}

@@ -1,0 +1,822 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   A2UI CONTROLS — the interactive control layer: buttons, chips, sliders,
+   switches, segments, selects, tabs, accordions, steppers, steps and the
+   recommended-column treatment of comparison tables.
+   Source of truth (gold): the Vinkius web app stylesheet + the gold
+   controls (inputs, layout, dashboard, agentic views)
+   built on the shadcn/base-ui primitives
+   (each cited by gold position). Plugin DOM:
+   src/a2ui/render.ts + src/a2ui/domain/steps.ts.
+   Tokens: each color is `var(--a2ui-*)` from a2ui-core.css; the three
+   tokens this file adds are cited at their gold lines and defined once at
+   the top. Alpha pairs use `color-mix(in srgb, <token> N%, transparent)`
+   (core.css header; [map] Token Legend). Focus: every button-like control
+   carries `:focus-visible { box-shadow: var(--a2ui-focus-shadow) }` —
+   the plugin's form of the gold focus-ring utility (index.css L1605-1610).
+   Neutralization arms (`width/max-width/border/background/box-shadow`)
+   cancel Obsidian's `button:not(.clickable-icon){width:100%;
+   background:var(--interactive-normal);box-shadow:var(--input-shadow)}`;
+   the same arms the toolbar in a2ui-core.css already ships.
+   Dark: tokens flip via `body.theme-dark .a2ui-surface` (a2ui-core.css);
+   structural dark rules replicate the gold `.dark` blocks.
+   Depends on a2ui-core.css; loaded immediately after it.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── Controls-local tokens (not carried by a2ui-core.css yet) ───────────
+   These finish the token set the controls rules below read. D6 host
+   bridge: the control hover surface and the CTA ink resolve to Obsidian
+   theme variables (the gold's `--accent` L203/L294 and
+   `--primary-foreground` L198/L286 become the host's native pair); the
+   theme flips on its own, so no dark override. */
+.a2ui-surface {
+  --a2ui-accent: var(--interactive-hover);         /* D6 host bridge (was L203 `--accent`) */
+  --a2ui-primary-foreground: var(--text-on-accent); /* D6 host bridge (was L198 `--primary-foreground`) */
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────
+   Gold ButtonView maps the protocol variant (inputs.tsx:25-29):
+   `primary` → default (solid), `default` → outline, `borderless` → ghost,
+   anything else → outline (inputs.tsx:77 `?? 'outline'`). The plugin
+   carries the raw variant as `.is-{variant}` (render.ts:746-760), so the
+   base arm below is the outline fallback and the two named arms override.
+   Size `sm` + the cva base letter the controls: h-8, rounded-lg, px-3,
+   text-xs, font-medium, inline-flex, inline-centering, gap-1.5 at the view
+   level (button-variants.ts base/size.sm; inputs.tsx:90-95, 139-143).
+   Press = active:scale-[0.97] (inputs.tsx:140). Disabled: the Button sets
+   `disabled` (render.ts:767-769); buttonVariants disables pointer events
+   at 50% (button-variants.ts). */
+/* D6 host bridge: the button looks like a NATIVE Obsidian button — the
+   bundle's own `button:not(.clickable-icon)` rule
+   (`color:var(--text-color);background-color:var(--interactive-normal);
+   box-shadow:var(--input-shadow)`), with the theme's border width/color,
+   radius and hover pair. The gold's outline arm (bg-background,
+   shadow-sm) is superseded: inside the host, chrome follows the theme. */
+.a2ui-surface .a2ui-button {
+  display: inline-flex;
+  width: auto;            /* Obsidian reset */
+  max-width: none;        /* Obsidian reset */
+  height: 2rem;           /* buttonVariants size.sm `h-8` */
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;          /* ButtonView `gap-1.5` (inputs.tsx:140) */
+  border: var(--border-width) solid var(--a2ui-input);  /* D6: native button border (input bridges to --background-modifier-border) */
+  border-radius: var(--radius-m); /* D6: native control radius */
+  background-color: var(--a2ui-interactive); /* D6: native button surface (--interactive-normal) */
+  box-shadow: var(--input-shadow); /* D6: native elevation (was the gold's shadow-sm literal, [map] L208) */
+  padding: 0 0.75rem;     /* size.sm `px-3` */
+  font-size: 0.75rem;     /* size.sm `text-xs` [map] A2§6 */
+  line-height: 1rem;      /* text-xs leading-4 (TW built-in, [map] §6) */
+  font-weight: 500;       /* `font-medium` */
+  color: var(--a2ui-fg);  /* surface ink (bridges to --text-normal) */
+  cursor: pointer;
+  transition:
+    transform var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    border-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    box-shadow var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    opacity var(--a2ui-duration-fast) var(--a2ui-ease-standard); /* ButtonView `transition-[transform,background-color,box-shadow,opacity] duration-fast ease-standard` (inputs.tsx:140) */
+}
+.a2ui-surface .a2ui-button svg { width: 1rem; height: 1rem; flex-shrink: 0; /* cva `[&_svg]:size-4 [&_svg]:shrink-0` */ }
+/* The model nests a Text component inside a Button (drawButton,
+   render.ts:772-774): a host `p` would carry the markdown margin and
+   stretch the button. Inside the button the text sits flush. */
+.a2ui-surface .a2ui-button p { margin: 0; }
+.a2ui-surface .a2ui-button:hover { background-color: var(--a2ui-accent); box-shadow: var(--input-shadow-hover); color: var(--a2ui-fg); } /* D6 native hover pair (bundle: `.mobile-tap{background:var(--interactive-hover);box-shadow:var(--input-shadow-hover)}`); the view-level `hover:text-foreground` (inputs.tsx:142) rides the foreground ink */
+.a2ui-surface .a2ui-button:active { transform: scale(0.97); } /* ButtonView `active:scale-[0.97]` (inputs.tsx:140) */
+.a2ui-surface .a2ui-button:disabled { pointer-events: none; opacity: 0.5; } /* cva `disabled:pointer-events-none disabled:opacity-50` */
+.a2ui-surface .a2ui-button:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); } /* focus-ring lane (L1605-1610), the plugin's documented form */
+
+/* Solid: GOLD `default` (PRIMARY) — bg-primary, primary-foreground ink,
+   primary/90 on hover (buttonVariants default arm; inputs.tsx:93). */
+.a2ui-surface .a2ui-button.is-primary {
+  background-color: var(--a2ui-primary);      /* `bg-primary` */
+  color: var(--a2ui-primary-foreground);      /* `text-primary-foreground` */
+  /* the shadow rides the base arm: the view's `shadow-sm` (inputs.tsx:93) */
+}
+.a2ui-surface .a2ui-button.is-primary:hover { background-color: color-mix(in srgb, var(--a2ui-primary) 90%, transparent); } /* `hover:bg-primary/90` */
+
+/* Ghost: GOLD `borderless` — no frame, muted ink, accent on hover
+   (inputs.tsx:94, 142 `text-muted-foreground hover:text-foreground`;
+   buttonVariants ghost `hover:bg-accent`). */
+.a2ui-surface .a2ui-button.is-borderless {
+  border: 0;              /* Obsidian reset + ghost has no border */
+  background-color: transparent;
+  box-shadow: none;       /* Obsidian reset (ghost ships none) */
+  color: var(--a2ui-muted-fg);
+}
+.a2ui-surface .a2ui-button.is-borderless:hover { color: var(--a2ui-fg); }
+
+/* The link shape (render.ts:749-757): the same committee as the button,
+   plus the Obsidian link arm — an `a` keeps its own decoration and link
+   color. */
+.a2ui-surface .a2ui-button-link {
+  text-decoration: none;
+  color: var(--a2ui-fg);
+}
+.a2ui-surface .a2ui-button-link:hover { text-decoration: none; }
+
+/* ── Field shell (fields wrap every control) ──────────────────────────
+   Gold: L3420-3421 `flex min-w-0 flex-col gap-1.5`; label `text-xs
+   font-medium text-muted-foreground`. */
+.a2ui-surface .a2ui-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem; /* L3420 `gap-1.5` */
+}
+.a2ui-surface .a2ui-field-label {
+  font-size: 0.75rem; /* L3421 `text-xs` */
+  line-height: 1rem;  /* text-xs leading-4 */
+  font-weight: 500;   /* L3421 `font-medium` */
+  color: var(--a2ui-muted-fg); /* L3421 `text-muted-foreground` */
+}
+
+/* ── Text inputs ───────────────────────────────────────────────────────
+   Gold has no `.a2ui-input` rule (it is the shadcn Input primitive,
+   [map] §7); the primitive's inline utilities are the source: ui/input.tsx
+   `h-8 w-full min-w-0 rounded-lg border border-input bg-input/30 px-2.5
+   text-sm text-foreground outline-none transition-[color,background-color,
+   border-color,box-shadow] duration-fast ease-standard
+   placeholder:text-muted-foreground/70 hover:border-foreground/20
+   focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20
+   dark:bg-background`. */
+/* D6 host bridge: the input is the native Obsidian text input (bundle:
+   `input[type=text]{background:var(--input-text-bg-color);color:
+   var(--input-text-fg-color);border-radius:var(--search-input-radius)}`)
+   with the theme border. The gold's `bg-input/30` wash and the dark
+   `bg-background` override are superseded: the host variable flips with
+   the theme. */
+.a2ui-surface .a2ui-input {
+  width: 100%;       /* `w-full` */
+  min-width: 0;      /* `min-w-0` */
+  max-width: none;   /* neutralization arm */
+  height: 2rem;      /* `h-8` */
+  border: var(--border-width) solid var(--a2ui-input);  /* D6 native field border */
+  border-radius: var(--radius-m);                        /* D6: native control radius */
+  background-color: var(--input-text-bg-color);          /* D6: native input surface */
+  box-shadow: none;  /* neutralization arm (Obsidian input shadow) */
+  padding: 0 0.625rem; /* `px-2.5` */
+  font-size: 0.875rem; /* `text-sm` */
+  line-height: 1.25rem;
+  color: var(--a2ui-fg); /* `text-foreground` */
+  outline: none;     /* `outline-none` */
+  transition:
+    color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    border-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    box-shadow var(--a2ui-duration-fast) var(--a2ui-ease-standard);
+}
+.a2ui-surface .a2ui-input::placeholder { color: color-mix(in srgb, var(--a2ui-muted-fg) 70%, transparent); } /* `placeholder:text-muted-foreground/70` */
+.a2ui-surface .a2ui-input:hover { border-color: color-mix(in srgb, var(--a2ui-fg) 20%, transparent); } /* `hover:border-foreground/20` */
+.a2ui-surface .a2ui-input:focus-visible {
+  border-color: var(--a2ui-ring); /* `focus-visible:border-ring` (D6: the ring bridges to the theme accent) */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a2ui-ring) 20%, transparent); /* `focus-visible:ring-3 ring-ring/20` */
+}
+.a2ui-surface .a2ui-input:disabled { cursor: not-allowed; opacity: 0.5; } /* `disabled:cursor-not-allowed disabled:opacity-50` */
+
+/* The ChoicePicker filter (render.ts:935: input.a2ui-input.a2ui-choices-filter[type=search]):
+   gold is the same Input plus `pl-8` under a positioned Search icon
+   (inputs.tsx:337-343); the plugin carries no icon, so the padding alone
+   ships. */
+.a2ui-surface .a2ui-choices-filter[type='search'] { padding-left: 2rem; } /* `pl-8` */
+
+/* ── Choices (chips) ───────────────────────────────────────────────────
+   Gold: `.a2ui-chip` (L3427-3431) — focus-ring, inline-flex, items-center,
+   gap-1.5, rounded-full, border-border/70, px-3 py-1, text-xs font-medium
+   text-muted-foreground; transition bg/border/color/transform duration-
+   fast ease-standard; hover:border-foreground/25 hover:text-foreground
+   active:scale-[0.97]; selected `[aria-checked="true"]`: border-vinkius
+   bg-vinkius text-vinkius-foreground. The plugin carries the pick as
+   `.a2ui-choice.is-selected` (render.ts:918-919). */
+.a2ui-surface .a2ui-choices {
+  display: flex;       /* chips container `flex flex-wrap gap-2` (inputs.tsx:347) */
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.a2ui-surface .a2ui-choice {
+  display: inline-flex;
+  width: auto;         /* Obsidian reset */
+  max-width: none;      /* Obsidian reset */
+  align-items: center;
+  gap: 0.375rem;       /* `gap-1.5` */
+  border: 1px solid color-mix(in srgb, var(--a2ui-border) 70%, transparent); /* `border border-border/70` */
+  border-radius: 9999px; /* `rounded-full` */
+  padding: 0.25rem 0.75rem; /* `px-3 py-1` */
+  font-size: 0.75rem;  /* `text-xs` */
+  line-height: 1rem;
+  font-weight: 500;    /* `font-medium` */
+  color: var(--a2ui-muted-fg);
+  cursor: pointer;
+  transition:
+    background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    border-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    transform var(--a2ui-duration-fast) var(--a2ui-ease-standard);
+}
+.a2ui-surface .a2ui-choice:hover {
+  border-color: color-mix(in srgb, var(--a2ui-fg) 25%, transparent); /* `hover:border-foreground/25` */
+  color: var(--a2ui-fg); /* `hover:text-foreground` */
+}
+.a2ui-surface .a2ui-choice:active { transform: scale(0.97); } /* `active:scale-[0.97]` */
+.a2ui-surface .a2ui-choice:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); }
+.a2ui-surface .a2ui-choice.is-selected {
+  border-color: var(--a2ui-brand);                 /* `border-vinkius` (L3431) */
+  background-color: var(--a2ui-brand);             /* `bg-vinkius` (L3431) */
+  color: var(--a2ui-brand-foreground);             /* `text-vinkius-foreground` (L3431) */
+}
+.a2ui-surface .a2ui-choice.is-selected:hover { color: var(--a2ui-brand-foreground); } /* `hover:text-vinkius-foreground` (L3431) */
+
+/* ── Segments ──────────────────────────────────────────────────────────
+   Gold: `.a2ui-segmented` (L3503-3505): rounded-lg track, bg-muted/60,
+   p-0.5, scrollbar hidden; the selected toggle item draws `bg-background
+   shadow-sm ring-1 ring-border/40`, dark `bg-muted`. The plugin's
+   `.a2ui-segment` buttons (render.ts:994-999) sit directly in the track;
+   the pill geometry comes from the sibling `.a2ui-preset` (L3508-3512)
+   (rounded-md, px-2.5 py-1.5, text-xs font-medium, muted ink, hover
+   bg-muted/60 text-foreground). */
+.a2ui-surface .a2ui-segments {
+  max-width: 100%;     /* `max-w-full` */
+  overflow-x: auto;
+  border-radius: 0.5rem;      /* L3503 `rounded-lg` */
+  background-color: color-mix(in srgb, var(--a2ui-muted) 60%, transparent); /* `bg-muted/60` */
+  padding: 0.125rem;  /* `p-0.5` */
+  scrollbar-width: none;      /* L3503 Firefox */
+}
+.a2ui-surface .a2ui-segments::-webkit-scrollbar { display: none; } /* L3504 */
+.a2ui-surface .a2ui-segment {
+  display: inline-flex;
+  width: auto;         /* Obsidian reset */
+  max-width: none;      /* Obsidian reset */
+  align-items: center;
+  justify-content: center;
+  border: 0;           /* Obsidian reset */
+  border-radius: 0.375rem; /* preset `rounded-md` (L3509) */
+  background-color: transparent;
+  box-shadow: none;    /* Obsidian reset */
+  padding: 0.375rem 0.625rem; /* preset `px-2.5 py-1.5` (L3509) */
+  font-size: 0.75rem;  /* `text-xs` (L3509) */
+  line-height: 1rem;
+  font-weight: 500;    /* `font-medium` (L3509) */
+  color: var(--a2ui-muted-fg); /* `text-muted-foreground` (L3509) */
+  white-space: nowrap; /* preset `whitespace-nowrap` (L3509) */
+  cursor: pointer;
+  transition:
+    background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    color var(--a2ui-duration-fast) var(--a2ui-ease-standard); /* L3510 */
+}
+.a2ui-surface .a2ui-segment:hover { background-color: color-mix(in srgb, var(--a2ui-muted) 60%, transparent); color: var(--a2ui-fg); } /* L3510 `hover:bg-muted/60 hover:text-foreground` */
+.a2ui-surface .a2ui-segment:active { transform: scale(0.97); } /* preset's kind; press lane of the segmented family */
+.a2ui-surface .a2ui-segment:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); }
+.a2ui-surface .a2ui-segment:disabled { cursor: not-allowed; } /* render.ts:997 sets `disabled`; the gold's toggle lane carries the rest */
+.a2ui-surface .a2ui-segment.is-active {
+  background-color: var(--a2ui-background);  /* L3505 `bg-background` (D6: host surface) */
+  /* D6: native controls carry no drop shadow; the selection reads with
+     the ring hairline alone (gold's `shadow-sm` part dropped, ring-1
+     kept). */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--a2ui-border) 40%, transparent);
+}
+.a2ui-surface .a2ui-segment.is-active:hover { background-color: var(--a2ui-background); } /* L3505 wins on the selected pill */
+/* D6: the dark active-tint override (gold `dark:bg-muted`) is gone — the
+   host theme adapts the single value. */
+
+/* ── Switch ────────────────────────────────────────────────────────────
+   Gold: the row frame `.a2ui-switch-row` (L3476-3480) and the switch
+   primitive itself (ui/switch.tsx:16-24): track h-4.5 w-8 rounded-full,
+   unchecked `bg-input` (dark `bg-input/80`), checked `bg-primary`; thumb
+   size-4 rounded-full `bg-background` with `shadow-xs`, translate
+   `calc(100% - 2px)` when checked (dark checked thumb `bg-primary-
+   foreground`, dark unchecked `bg-foreground`), transition duration-base
+   ease-standard/emphasized, active:scale-95, disabled `opacity-50
+   cursor-not-allowed`. The plugin draws the pick as
+   `button.a2ui-switch(.is-on)` + a sibling label span (render.ts:1002-1013):
+   the track is the button, the thumb is its pseudo element. */
+.a2ui-surface .a2ui-switchfield {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;  /* derived: the gold row (L3476) is a wide frame the plugin
+                   does not draw; this holds the control beside its label */
+}
+.a2ui-surface .a2ui-switchfield > span {
+  font-size: 0.875rem;  /* switch label `text-sm` (inputs.tsx:504) */
+  line-height: 1.25rem;
+  font-weight: 500;     /* `font-medium` (inputs.tsx:504) */
+  color: var(--a2ui-fg);
+}
+.a2ui-surface .a2ui-switch {
+  position: relative;
+  display: inline-flex;
+  width: 2rem;          /* switch.tsx `w-8` (also beats the Obsidian reset) */
+  max-width: none;      /* Obsidian reset */
+  height: 1.125rem;     /* `h-4.5` */
+  flex-shrink: 0;       /* `shrink-0` */
+  align-items: center;
+  border: 0;            /* `border border-transparent` + Obsidian reset */
+  border-radius: 9999px; /* `rounded-full` */
+  background-color: var(--a2ui-muted);  /* D6: unchecked track is the host's inactive tint (was gold `data-unchecked:bg-input`; the bridge's field colour reads as a border, not a track) */
+  box-shadow: none;     /* Obsidian reset */
+  cursor: pointer;
+  transition:
+    background-color var(--a2ui-duration-base) var(--a2ui-ease-standard),
+    box-shadow var(--a2ui-duration-base) var(--a2ui-ease-standard),
+    transform var(--a2ui-duration-base) var(--a2ui-ease-standard); /* switch.tsx `transition-[background-color,border-color,box-shadow,transform] duration-base ease-standard` */
+}
+.a2ui-surface .a2ui-switch::before {
+  content: "";
+  display: block;
+  width: 1rem;          /* thumb `size-4` */
+  height: 1rem;
+  border-radius: 9999px; /* `rounded-full` */
+  background-color: var(--a2ui-background); /* thumb `bg-background` */
+  box-shadow: var(--input-shadow); /* D6: native elevation (was gold `shadow-xs` literal) */
+  transition: transform var(--a2ui-duration-base) var(--a2ui-ease-emphasized); /* thumb `transition-transform duration-base ease-emphasized` */
+}
+.a2ui-surface .a2ui-switch.is-on { background-color: var(--a2ui-primary); } /* `data-checked:bg-primary` (D6: the CTA surface is now the theme accent) */
+.a2ui-surface .a2ui-switch.is-on::before { transform: translateX(calc(100% - 2px)); } /* `data-checked:translate-x-[calc(100%-2px)]` */
+.a2ui-surface .a2ui-switch:active { transform: scale(0.95); } /* `active:scale-95` */
+.a2ui-surface .a2ui-switch:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); } /* focus-ring lane (L1605-1610); switch.tsx's inline `ring-3 ring-ring/50` yields to the plugin's documented focus form */
+.a2ui-surface .a2ui-switch:disabled { cursor: not-allowed; opacity: 0.5; } /* `data-disabled:cursor-not-allowed data-disabled:opacity-50` */
+/* D6: the dark unchecked-track override (gold `dark:bg-input/80`) is gone
+   with the hardcoded dark tints; the host theme adapts the single value.
+   The dark thumb arms stay structural (contrast of the thumb over the
+   track) and ride the bridged inks. */
+ body.theme-dark .a2ui-surface .a2ui-switch::before { background-color: var(--a2ui-fg); } /* `dark:data-unchecked:bg-foreground` */
+ body.theme-dark .a2ui-surface .a2ui-switch.is-on::before { background-color: var(--a2ui-primary-foreground); } /* `dark:data-checked:bg-primary-foreground` */
+
+/* ── Sliders ───────────────────────────────────────────────────────────
+   NOT FOUND in the gold CSS: the gold's Slider is the base-ui primitive
+   (ui/slider.tsx) — track `h-1.5 rounded-lg bg-secondary`, indicator
+   `bg-primary`, thumb `size-4 border-2 border-primary bg-background
+   shadow-xs`, hover `ring-3 ring-ring/20`, focus-visible `ring-3
+   ring-ring/50`, disabled `opacity-50`. The plugin emits native
+   `input[type=range]` (render.ts:946-973); every value below is the gold
+   primitive's, mapped onto the pseudo elements, and the whole arm is
+   DERIVED from ui/slider.tsx (gold has no `.a2ui-slider` CSS
+   verification: `grep slider index.css` → no control rule). The two-slider
+   pair shares the identical arm (render.ts:951-952). */
+.a2ui-surface .a2ui-slider {
+  width: 100%;    /* slider `w-full` */
+  max-width: none; /* neutralization arm */
+  height: 1rem;   /* the thumb lane (thumb `size-4`) */
+  appearance: none;
+  background: transparent;
+  box-shadow: none; /* neutralization arm */
+  cursor: pointer;
+  border: 0;
+}
+.a2ui-surface .a2ui-slider:disabled { cursor: not-allowed; opacity: 0.5; } /* `data-disabled:cursor-not-allowed data-disabled:opacity-50` */
+.a2ui-surface .a2ui-slider::-webkit-slider-runnable-track {
+  height: 0.375rem;                /* track `h-1.5` */
+  border-radius: 9999px;           /* `rounded-lg` on a 6px lane (the gold's rounded-lg reads as a pill here) */
+  background-color: var(--a2ui-muted); /* `bg-secondary` — secondary and muted are the same triple (L199 = L201, [map] §1a) */
+}
+.a2ui-surface .a2ui-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;     /* `size-4` */
+  height: 1rem;
+  margin-top: -0.3125rem;  /* centers the 16px thumb on the 6px lane ((0.375rem - 1rem) / 2) */
+  border-radius: 9999px;
+  border: 2px solid var(--a2ui-primary); /* `border-2 border-primary` */
+  background-color: var(--a2ui-background); /* `bg-background` */
+  box-shadow: var(--input-shadow); /* D6: native elevation (was gold `shadow-xs` literal) */
+  transition: box-shadow var(--a2ui-duration-fast) var(--a2ui-ease-emphasized), transform var(--a2ui-duration-fast) var(--a2ui-ease-emphasized); /* `transition-[box-shadow,transform] duration-fast ease-emphasized` */
+}
+.a2ui-surface .a2ui-slider:hover::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--a2ui-ring) 20%, transparent); } /* `hover:ring-3 ring-ring/20` */
+.a2ui-surface .a2ui-slider:focus-visible { outline: none; }
+.a2ui-surface .a2ui-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--a2ui-ring) 50%, transparent); } /* `focus-visible:ring-3 ring-ring/50` */
+.a2ui-surface .a2ui-slider::-moz-range-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--a2ui-muted);
+}
+.a2ui-surface .a2ui-slider::-moz-range-progress {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--a2ui-primary); /* the indicator arm `bg-primary` */
+}
+.a2ui-surface .a2ui-slider::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 2px solid var(--a2ui-primary);
+  background-color: var(--a2ui-background);
+  box-shadow: var(--input-shadow); /* D6: native elevation (was gold `shadow-xs` literal) */
+}
+.a2ui-surface .a2ui-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--a2ui-ring) 50%, transparent); }
+
+/* ── Select ────────────────────────────────────────────────────────────
+   Gold has no `.a2ui-select` CSS: the trigger is a shadcn base-ui
+   primitive plus the toolbar override `h-8! max-w-none! rounded-lg!
+   border-border/70! bg-background! text-[0.8125rem]! shadow-none!`
+   (L3893). The plugin emits `select.a2ui-select` (render.ts:1018); the
+   frame below is L3893. The chevron: the gold's trigger chevron is a
+   React icon (ui/select.tsx:52 `ChevronDownIcon size-4`), so the plugin
+   keeps the native control chevron — DERIVED (no React icon ships in a
+   stylesheet; the native chevron keeps the affordance with zero invented
+   values). */
+.a2ui-surface .a2ui-select {
+  width: 100%;
+  max-width: none;   /* L3893 `max-w-none!` */
+  height: 2rem;      /* L3893 `h-8!` */
+  border: var(--border-width) solid var(--a2ui-input); /* D6: native control border (was L3893 `border-border/70!`) */
+  border-radius: var(--radius-m);  /* D6: native control radius (was L3893 `rounded-lg!`) */
+  background-color: var(--a2ui-interactive); /* D6: native control surface (was L3893 `bg-background!`) */
+  box-shadow: none;  /* L3893 `shadow-none!` (Obsidian reset) */
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;   /* L3893 `text-[0.8125rem]!` */
+  line-height: 1.25rem;
+  color: var(--a2ui-fg);
+}
+.a2ui-surface .a2ui-select:disabled { cursor: not-allowed; opacity: 0.5; } /* select.tsx:120 `data-disabled:pointer-events-none data-disabled:opacity-50` (pointer-events off: the plugin's row must stay scrollable) */
+
+/* ── Tabs ──────────────────────────────────────────────────────────────
+   Gold has no `.a2ui-tabs` CSS: TabsList/TabsTrigger are base-ui
+   primitives (layout.tsx:199-204 `min-w-0 gap-3`). DERIVED from the two
+   gold pill families: the segmented track (L3503: rounded-lg bg-muted/60
+   p-0.5) and the preset pill (L3508-3512: rounded-md px-2.5 py-1.5
+   text-xs font-medium, muted ink, hover bg-muted/60 text-foreground);
+   the selected arm draws the segmented item (L3505). The plugin's
+   `.a2ui-tabs-bar` holds the tab buttons (render.ts:488-507). */
+.a2ui-surface .a2ui-tabs {
+  display: flex;
+  min-width: 0;         /* layout.tsx:199 `min-w-0` */
+  flex-direction: column;
+  gap: 0.75rem;         /* Tabs `gap-3` (layout.tsx:200) */
+}
+.a2ui-surface .a2ui-tabs-bar {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--a2ui-muted) 60%, transparent); /* L3503 */
+  padding: 0.125rem;
+  scrollbar-width: none;  /* L3503 */
+}
+.a2ui-surface .a2ui-tabs-bar::-webkit-scrollbar { display: none; } /* L3504 */
+.a2ui-surface .a2ui-tabs-tab {
+  display: inline-flex;
+  width: auto;         /* Obsidian reset */
+  max-width: none;      /* Obsidian reset */
+  align-items: center;
+  justify-content: center;
+  border: 0;           /* Obsidian reset */
+  border-radius: 0.375rem;  /* preset `rounded-md` (L3509) */
+  background-color: transparent;
+  box-shadow: none;    /* Obsidian reset */
+  padding: 0.375rem 0.625rem; /* preset `px-2.5 py-1.5` (L3509) */
+  font-size: 0.75rem;  /* `text-xs` */
+  line-height: 1rem;
+  font-weight: 500;    /* `font-medium` */
+  color: var(--a2ui-muted-fg);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    color var(--a2ui-duration-fast) var(--a2ui-ease-standard);
+}
+.a2ui-surface .a2ui-tabs-tab:hover { background-color: color-mix(in srgb, var(--a2ui-muted) 60%, transparent); color: var(--a2ui-fg); } /* L3510 */
+.a2ui-surface .a2ui-tabs-tab:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); }
+.a2ui-surface .a2ui-tabs-tab.is-active {
+  background-color: var(--a2ui-background);  /* L3505 `bg-background` (D6: host surface) */
+  /* D6: native controls carry no drop shadow; the selection reads with
+     the ring hairline alone (gold's `shadow-sm` part dropped, ring-1
+     kept). */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--a2ui-border) 40%, transparent);
+}
+/* D6: the dark active-tint override (gold `dark:bg-muted`) is gone — the
+   host theme adapts the single value. */
+.a2ui-surface .a2ui-tabs-panels { min-width: 0; } /* layout.tsx:208 `min-w-0` */
+.a2ui-surface .a2ui-tab-panel { min-width: 0; }
+
+/* ── Accordion (details/summary) ──────────────────────────────────────
+   Gold: `.a2ui-accordion` (L3466: rounded-xl border-border/60 bg-card
+   shadow-raised) + the trigger (L3468-3471: flex w-full items-center
+   gap-3 px-4 py-3 text-sm font-semibold text-foreground, transition
+   colors fast standard, hover:bg-muted/40, focus-ring) + the panel
+   (L3472: px-4 pt-0.5 pb-4 text-sm text-foreground). The plugin renders
+   `details.a2ui-accordion > summary + .a2ui-accordion-body`
+   (render.ts:515-520). The gold's hairline between items (L3467) has no
+   plugin counterpart (one section, no siblings) — not ported (dead CSS
+   law). */
+/* The gold's `bg-card` (L3466) is dropped: product law D5 — the message
+   bubble stays the fill; one frame level, no background. */
+.a2ui-surface .a2ui-accordion {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.75rem;   /* L3466 `rounded-xl` */
+  border: 1px solid color-mix(in srgb, var(--a2ui-border) 60%, transparent); /* L3466 `border-border/60` */
+  box-shadow: var(--a2ui-shadow-raised); /* L3466 `shadow-raised` */
+}
+.a2ui-surface .a2ui-accordion > summary {
+  display: flex;      /* L3468 `flex w-full items-center gap-3` */
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  border: 0;          /* Obsidian reset */
+  border-radius: 0;   /* the frame of the parent owns the radius */
+  background-color: transparent;
+  box-shadow: none;   /* Obsidian reset */
+  padding: 0.75rem 1rem; /* L3468 `px-4 py-3` */
+  font-size: 0.875rem;   /* L3469 `text-sm` */
+  line-height: 1.25rem;
+  font-weight: 600;      /* L3469 `font-semibold` */
+  color: var(--a2ui-fg); /* L3469 `text-foreground` */
+  list-style: none;      /* removes the disclosure marker (structural) */
+  cursor: pointer;
+  transition: background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard); /* L3470 */
+}
+.a2ui-surface .a2ui-accordion > summary::-webkit-details-marker { display: none; } /* structural: Safari's marker lane */
+.a2ui-surface .a2ui-accordion > summary:hover { background-color: color-mix(in srgb, var(--a2ui-muted) 40%, transparent); } /* L3471 `hover:bg-muted/40` */
+.a2ui-surface .a2ui-accordion > summary:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); } /* L3468-3471 focus-ring via the addon (layout.tsx:281) */
+.a2ui-surface .a2ui-accordion-body {
+  padding: 0.125rem 1rem 1rem; /* L3472 `px-4 pt-0.5 pb-4` */
+  font-size: 0.875rem;   /* L3472 `text-sm` */
+  line-height: 1.25rem;
+  color: var(--a2ui-fg); /* L3472 `text-foreground` */
+}
+
+/* ── Stepper ───────────────────────────────────────────────────────────
+   Gold: L3515-3531 — frame (rounded-xl border-border/60 bg-card
+   shadow-raised; in-card rounded-lg shadow-none, L3516), rail (flex
+   min-w-0 gap-4 overflow-x-auto px-4 pt-3.5 pb-3, scrollbar hidden),
+   step (flex min-w-0 shrink-0 items-center), the rail hairline
+   (`::after` ml-4 h-px w-6 bg-border; done → bg-vinkius), dot (size-6
+   rounded-full border-border bg-background text-2xs font-semibold
+   tabular-nums text-muted-foreground, transitions base emphasized),
+   active dot (border-foreground bg-foreground text-background
+   shadow-sm), done dot (border-vinkius bg-vinkius
+   text-vinkius-foreground), pending (opacity-60), done-step cursor.
+   The plugin's rail items are `li.a2ui-step(.is-done/.is-active/
+   .is-pending) > button > .a2ui-step-dot + .a2ui-step-body >
+   .a2ui-step-title/.a2ui-step-detail` (render.ts:1039-1069); the step
+   button lane is dashboard.tsx:274-276 (`focus-ring flex min-w-0
+   items-center gap-2.5 rounded-md text-left`); the title/detail type is
+   dashboard.tsx:277-278. The `.a2ui-stepper-title` band and the
+   `.a2ui-stepper-nav` buttons have no gold CSS (the gold footer,
+   dashboard.tsx:298-311, is a different layout); both are DERIVED from
+   the gold's step-title type, body padding (dashboard.tsx:292 `px-4
+   py-4`) and the footer band (L3529 pattern below), labeled at each arm. */
+/* The gold's `bg-card` (L3515) is dropped: product law D5 — one frame
+   level, no background. */
+.a2ui-surface .a2ui-stepper {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.75rem;   /* L3515 `rounded-xl` */
+  border: 1px solid color-mix(in srgb, var(--a2ui-border) 60%, transparent); /* L3515 `border-border/60` */
+  box-shadow: var(--a2ui-shadow-raised); /* L3515 `shadow-raised` */
+}
+/* In-card, the gold goes frameless-lite (L3516 rounded-lg shadow-none);
+   the child law (D5) goes one step further: a child keeps no frame at
+   all. */
+.a2ui-surface .a2ui-card .a2ui-stepper {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+.a2ui-surface .a2ui-stepper-rail {
+  display: flex;       /* L3517 `flex min-w-0 gap-4` */
+  min-width: 0;
+  gap: 1rem;
+  overflow-x: auto;
+  margin: 0;             /* structural: ol margins off */
+  padding: 0.875rem 1rem 0.75rem; /* L3517 `px-4 pt-3.5 pb-3` */
+  scrollbar-width: none; /* L3517 Firefox */
+  list-style: none;      /* structural: hairline output via ::after */
+}
+.a2ui-surface .a2ui-stepper-rail::-webkit-scrollbar { display: none; } /* L3518 */
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step {
+  display: flex;        /* L3519 `flex min-w-0 shrink-0 items-center` */
+  min-width: 0;
+  flex-shrink: 0;
+  align-items: center;
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step:not(:last-child)::after {
+  content: "";          /* L3520 `ml-4 h-px w-6 shrink-0 bg-border` */
+  margin-left: 1rem;
+  height: 1px;
+  width: 1.5rem;
+  flex-shrink: 0;
+  background-color: var(--a2ui-border);
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step.is-done:not(:last-child)::after {
+  background-color: var(--a2ui-brand); /* L3521 `bg-vinkius` */
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step > button {
+  display: inline-flex;  /* dashboard.tsx:274 `flex min-w-0 items-center gap-2.5 rounded-md text-left` */
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+  border: 0;             /* Obsidian reset + the lane ships no border */
+  border-radius: 0.375rem; /* `rounded-md` */
+  background-color: transparent;
+  box-shadow: none;      /* Obsidian reset */
+  color: var(--a2ui-fg);
+  text-align: left;      /* `text-left` */
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step > button:focus-visible {
+  outline: none;
+  box-shadow: var(--a2ui-focus-shadow); /* dashboard.tsx:274 `focus-ring` */
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step.is-done > button { cursor: pointer; } /* L3527 */
+.a2ui-surface .a2ui-step-dot {
+  display: flex;         /* L3522-3523 `flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-background text-2xs font-semibold tabular-nums text-muted-foreground` */
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--a2ui-border);
+  background-color: var(--a2ui-background);
+  font-size: 0.6875rem;  /* `text-2xs` */
+  line-height: 1rem;
+  font-weight: 600;      /* `font-semibold` */
+  font-variant-numeric: tabular-nums;
+  color: var(--a2ui-muted-fg);
+  transition:
+    background-color var(--a2ui-duration-base) var(--a2ui-ease-emphasized),
+    border-color var(--a2ui-duration-base) var(--a2ui-ease-emphasized),
+    color var(--a2ui-duration-base) var(--a2ui-ease-emphasized),
+    box-shadow var(--a2ui-duration-base) var(--a2ui-ease-emphasized); /* L3523 */
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step.is-active .a2ui-step-dot {
+  border-color: var(--a2ui-fg);        /* L3524 `border-foreground` */
+  background-color: var(--a2ui-fg);    /* L3524 `bg-foreground` */
+  color: var(--a2ui-background);       /* L3524 `text-background` */
+  box-shadow: var(--input-shadow); /* D6: native elevation (was gold `shadow-sm` literal, [map] L208) */
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step.is-done .a2ui-step-dot {
+  border-color: var(--a2ui-brand);     /* L3525 `border-vinkius` */
+  background-color: var(--a2ui-brand); /* L3525 `bg-vinkius` */
+  color: var(--a2ui-brand-foreground); /* L3525 `text-vinkius-foreground` */
+}
+.a2ui-surface .a2ui-stepper-rail > .a2ui-step.is-pending { opacity: 0.6; } /* L3526 `opacity-60` */
+.a2ui-surface .a2ui-step-body {
+  display: flex;          /* dashboard.tsx:277 `flex min-w-0 flex-col` */
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.a2ui-surface .a2ui-step-title {
+  font-size: 0.75rem;   /* dashboard.tsx:277 `text-xs` */
+  line-height: 1rem;
+  font-weight: 600;     /* `font-semibold` */
+  color: var(--a2ui-fg); /* `text-foreground` */
+  overflow: hidden;     /* `truncate` */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.a2ui-surface .a2ui-step-detail {
+  font-size: 0.6875rem;  /* dashboard.tsx:278 `text-2xs` */
+  line-height: 1rem;
+  color: var(--a2ui-muted-fg); /* `text-muted-foreground` */
+  overflow: hidden;     /* `truncate` */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The current-step title band: DERIVED from the gold's step-title type
+   (dashboard.tsx:277) and the body padding (dashboard.tsx:292 `px-4
+   py-4`); the gold's rail carries the counter in the footer instead. */
+.a2ui-surface .a2ui-stepper-title {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--a2ui-fg);
+}
+.a2ui-surface .a2ui-stepper-nav {
+  display: flex;
+  align-items: center;         /* dashboard.tsx:298 `flex items-center ... gap-3` */
+  justify-content: flex-end;
+  gap: 0.375rem;             /* dashboard.tsx:301 `gap-1.5` (the counter slot the gold leads with has no plugin DOM) */
+  border-top: 1px solid color-mix(in srgb, var(--a2ui-border) 50%, transparent); /* dashboard.tsx:298 `border-t border-border/50` */
+  padding: 0.625rem 1rem;    /* dashboard.tsx:298 `px-4 py-2.5` */
+}
+/* The nav buttons: the gold ships two variants — Back ghost, Next default
+   (dashboard.tsx:302-311); the plugin's DOM cannot tell them apart, so
+   both draw the default (outline) family; DERIVED, flagged for the PM. */
+.a2ui-surface .a2ui-stepper-nav-btn {
+  display: inline-flex;
+  width: auto;         /* Obsidian reset */
+  max-width: none;      /* Obsidian reset */
+  height: 2rem;        /* Button size sm (buttonVariants size.sm) */
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: var(--border-width) solid var(--a2ui-input); /* D6: native button border */
+  border-radius: var(--radius-m);  /* D6: native control radius */
+  background-color: var(--a2ui-interactive); /* D6: native button surface */
+  box-shadow: var(--input-shadow); /* D6: native elevation (was gold `shadow-sm` literal, dashboard.tsx:397) */
+  padding: 0 0.75rem;  /* size.sm `px-3` */
+  font-size: 0.75rem;  /* size.sm `text-xs` */
+  line-height: 1rem;
+  font-weight: 500;    /* `font-medium` */
+  color: var(--a2ui-fg);
+  cursor: pointer;
+  transition:
+    background-color var(--a2ui-duration-fast) var(--a2ui-ease-standard),
+    color var(--a2ui-duration-fast) var(--a2ui-ease-standard);
+}
+.a2ui-surface .a2ui-stepper-nav-btn:hover { background-color: var(--a2ui-accent); color: var(--a2ui-fg); } /* outline hover (buttonVariants) */
+.a2ui-surface .a2ui-stepper-nav-btn:focus-visible { outline: none; box-shadow: var(--a2ui-focus-shadow); }
+.a2ui-surface .a2ui-stepper-nav-btn:disabled { pointer-events: none; opacity: 0.5; } /* cva disabled lane */
+
+/* ── Domain steps (rich-steps port) ───────────────────────────────────
+   The domain's steps is the gold's Rich primitive
+   (`.rich-steps`, L997-1024; steps-renderer.tsx:14-17 maps the plugin's
+   markup onto rich-step markup): a rail with nodes, state shown by the
+   node fill. The plugin emits `ol.a2ui-steps > li.a2ui-step(.is-*) >
+   .a2ui-step-marker + .a2ui-step-body > .a2ui-step-label/-detail`
+   (domain/steps.ts:10-19), so the rich values ride these classes. */
+.a2ui-surface .a2ui-steps {
+  position: relative;   /* L998 `relative ml-1 flex flex-col border-l border-border/60 pl-5` */
+  margin: 0 0 0 0.25rem;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid color-mix(in srgb, var(--a2ui-border) 60%, transparent);
+  padding-left: 1.25rem;
+  list-style: none;     /* structural: Obsidian/markdown lane yields */
+}
+.a2ui-surface .a2ui-steps > .a2ui-step {
+  position: relative;   /* L1002 `relative pb-4 last:pb-0` */
+  padding-bottom: 1rem;
+}
+.a2ui-surface .a2ui-steps > .a2ui-step:last-child { padding-bottom: 0; }
+.a2ui-surface .a2ui-steps > .a2ui-step > .a2ui-step-body {
+  min-width: 0;         /* L1003 `min-w-0 flex-1 pb-1` */
+  flex: 1;
+  padding-bottom: 0.25rem;
+}
+.a2ui-surface .a2ui-steps .a2ui-step-marker {
+  position: absolute;   /* L1005-1006 `absolute -left-[1.72rem] top-0 flex size-6 ... rounded-full border-2 border-background text-sm font-semibold` */
+  left: -1.72rem;
+  top: 0;
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid var(--a2ui-background);
+  font-size: 0.875rem;  /* `text-sm` */
+  line-height: 1.25rem;
+  font-weight: 600;     /* `font-semibold` */
+}
+.a2ui-surface .a2ui-steps .a2ui-step.is-done .a2ui-step-marker {
+  background-color: var(--a2ui-brand);             /* L1009 `bg-vinkius` */
+  color: var(--a2ui-brand-foreground);             /* L1009 `text-vinkius-foreground` */
+}
+.a2ui-surface .a2ui-steps .a2ui-step.is-active .a2ui-step-marker {
+  background-color: var(--a2ui-background);        /* L1011 `bg-background` */
+  color: var(--a2ui-fg);                           /* L1012 `text-foreground` */
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--a2ui-brand) 90%, transparent); /* L1013 `inset ring hsl(var(--rich-highlight)/0.9)`; the gold's `--rich-highlight` (#deff4d in both modes, tokens.md §1c L581) rides the brand token (D4: every colour flows through the token layer; the light brand is #dfff4f, so the raw dark hex was off-token) */
+}
+.a2ui-surface .a2ui-steps .a2ui-step.is-pending .a2ui-step-marker {
+  background-color: var(--a2ui-muted);    /* L1014 `bg-muted` */
+  color: var(--a2ui-muted-fg);            /* L1014 `text-muted-foreground` */
+}
+.a2ui-surface .a2ui-steps .a2ui-step-label {
+  font-size: 0.875rem;  /* L1016-1018 `text-sm font-semibold leading-6 text-foreground` */
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--a2ui-fg);
+}
+.a2ui-surface .a2ui-steps .a2ui-step.is-pending .a2ui-step-label { color: var(--a2ui-muted-fg); } /* L1020 */
+.a2ui-surface .a2ui-steps .a2ui-step-detail {
+  margin-top: 0.125rem;  /* L1022-1024 `mt-0.5 text-sm leading-5 text-muted-foreground` */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--a2ui-muted-fg);
+}
+
+/* ── Comparison: the recommended column ───────────────────────────────
+   Gold (agentic.tsx:77-96 marks the pick column with `data-recommended`)
+   has CSS for it: the band wash `bg-ring/[0.05]` (L3661), dark
+   `bg-vinkius/[0.06]` (L3662) and the head's ink `inset 0 2px 0
+   hsl(var(--ring))` (L3663), dark `var(--color-vinkius)` (L3664). The
+   plugin marks the column with `th.is-recommended` (render.ts:618); the
+   body cells carry no mark in the plugin DOM, so the wash lands on the
+   marked head (the report to the PM notes this). The ribbon (L3656-3660,
+   uppercase badge) is a TSX element the plugin does not draw and its
+   uppercase form violates the project label law — not ported.
+   The frame ships the gold's min-width/overflow behaviour (L3651). */
+.a2ui-surface .a2ui-comparison {
+  min-width: 0;       /* L3651 `min-w-0` (the plugin draws the frame as the
+                        table's cell; the compare frame L3651 rides the
+                        surface around it) */
+  max-width: 100%;
+  overflow-x: auto;
+}
+.a2ui-surface .a2ui-comparison thead th.is-recommended {
+  background-color: color-mix(in srgb, var(--a2ui-ring) 5%, transparent); /* L3661 `bg-ring/[0.05]` */
+  box-shadow: inset 0 2px 0 var(--a2ui-ring); /* L3663 */
+}
+ body.theme-dark .a2ui-surface .a2ui-comparison thead th.is-recommended {
+  background-color: color-mix(in srgb, var(--a2ui-brand) 6%, transparent); /* L3662 `bg-vinkius/[0.06]` */
+  box-shadow: inset 0 2px 0 var(--a2ui-brand); /* L3664 */
+}
