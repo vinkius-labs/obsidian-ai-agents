@@ -20,7 +20,24 @@ export class VinkiusSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
+  /* Obsidian calls display() to render the tab on hosts below 1.13, where the
+   * declarative API does not exist yet. The work lives in renderSettings() so
+   * the in-place refreshes below re-render without calling the deprecated
+   * display() back.
+   *
+   * Obsidian 1.13+ can index a settings tab for search through
+   * getSettingDefinitions(). Adopting it here needs minAppVersion 1.13, which
+   * the 1.4.0 floor forbids, or a full declarative rebuild of a tab that is
+   * dominated by modals and async fetches (account, organization, providers,
+   * commands), and the test suite carries no coverage for it, so a rebuild
+   * would land unverified. The single imperative format stays, the advisory
+   * lint is left in place, and settings search is the one thing this floor
+   * trades away. */
   display(): void {
+    this.renderSettings();
+  }
+
+  private renderSettings(): void {
     const { containerEl } = this;
     containerEl.empty();
 
@@ -128,7 +145,7 @@ export class VinkiusSettingTab extends PluginSettingTab {
         const description = models.length === 0
           ? 'No models yet'
           : `${models.length} model${models.length === 1 ? '' : 's'}`;
-        const setting = new Setting(host)
+        new Setting(host)
           .setName(provider.name)
           .setDesc(provider.baseUrl === '' ? description : `${description} · ${provider.baseUrl}`)
           .addButton((button) => {
@@ -163,7 +180,7 @@ export class VinkiusSettingTab extends PluginSettingTab {
 
   private async refreshByokList(): Promise<void> {
     await this.plugin.store.refreshModels();
-    this.display();
+    this.renderSettings();
   }
 
   private renderVault(host: HTMLElement): void {
@@ -206,7 +223,7 @@ export class VinkiusSettingTab extends PluginSettingTab {
       .setName('Folders in scope')
       .setDesc('Directory prefixes to sync, comma separated. Empty syncs the whole vault.')
       .addText((text) => {
-        text.setPlaceholder('Notes, Projects');
+        text.setPlaceholder('Notes, projects');
         text.setValue(settings.include.join(', '));
         text.onChange((value) => {
           this.plugin.knowledgeSync.updateSettings({ include: parsePrefixList(value) });
@@ -305,7 +322,11 @@ export class VinkiusSettingTab extends PluginSettingTab {
           button.onClick(() => void this.editCommand(command.path));
         })
         .addButton((button) => {
-          button.setButtonText('Delete').setWarning();
+          button.setButtonText('Delete');
+          /* The destructive look is a CSS class, not the deprecated setWarning():
+           * the same `mod-warning` the rest of the plugin's buttons use, and the
+           * one setWarning() itself paints, so it survives on every host. */
+          button.buttonEl.addClass('mod-warning');
           button.onClick(() => void this.deleteCommand(command.path));
         });
     }
@@ -319,7 +340,7 @@ export class VinkiusSettingTab extends PluginSettingTab {
   private async createCommand(name: string): Promise<void> {
     try {
       const file = await this.plugin.commands.create(name);
-      this.display();
+      this.renderSettings();
       await this.app.workspace.getLeaf(true).openFile(file);
     } catch (error) {
       new Notice(error instanceof Error ? error.message : 'The command could not be created.');
@@ -330,7 +351,7 @@ export class VinkiusSettingTab extends PluginSettingTab {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) {
       new Notice('The command file is no longer in the vault.');
-      void this.display();
+      void this.renderSettings();
       return;
     }
     try {
@@ -343,7 +364,7 @@ export class VinkiusSettingTab extends PluginSettingTab {
   private async deleteCommand(path: string): Promise<void> {
     try {
       await this.plugin.commands.remove(path);
-      this.display();
+      this.renderSettings();
     } catch {
       new Notice('The command could not be removed.');
     }

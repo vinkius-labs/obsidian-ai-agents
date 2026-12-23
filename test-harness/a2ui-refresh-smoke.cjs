@@ -17,6 +17,11 @@ const render = requireFromPlugin(path.join(tmp, 'a2ui-check', 'render-bundle.js'
 
 const actions = { onPrompt: () => {}, onOpen: () => {} };
 const flush = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
+/* The refresh smoke draws its Text through the plain-text branch (markdownHost
+ * left undefined), so the renderer stores app and never dereferences it. The
+ * placeholder keeps the renderA2ui signature honest: a wiring test carries no
+ * real App on the stack. */
+const app = undefined;
 
 function surface(components, dataModel) {
   return JSON.stringify({ createSurface: { surfaceId: 'answer', components, dataModel } });
@@ -35,7 +40,7 @@ async function main() {
     render.renderA2ui(host, surface([
       { id: 'root', component: 'Column', children: ['head'] },
       refreshText('inv', { month: '2026-12' }),
-    ], { _results: { inv: { args: { month: '2026-12' }, data: 'RECORDED' } } }), actions, undefined, client);
+    ], { _results: { inv: { args: { month: '2026-12' }, data: 'RECORDED' } } }), actions, app, undefined, client);
     await flush();
     assert.deepStrictEqual(calls, [], 'recorded-first: no network');
     assert.strictEqual(findAll(host, (el) => el.textContent === 'RECORDED').length, 1, 'the recorded result renders through the paint');
@@ -50,7 +55,7 @@ async function main() {
     render.renderA2ui(host, surface([
       { id: 'root', component: 'Column', children: ['head'] },
       refreshText('inv', { month: '2026-12' }),
-    ], {}), actions, undefined, client);
+    ], {}), actions, app, undefined, client);
     await flush(450);
     assert.strictEqual(calls.length, 1, 'exactly one POST');
     assert.strictEqual(calls[0][0], 'inv', 'the source routes');
@@ -73,7 +78,7 @@ async function main() {
       { id: 'root', component: 'Column', children: ['first', 'second'] },
       { id: 'first', component: 'Text', text: { '@call': 'refresh', args: { source: 'inv', args: { month: '2026-12' } } } },
       { id: 'second', component: 'Text', text: { '@call': 'refresh', args: { source: 'tax', args: { month: '2026-12' } } } },
-    ], { _results: { inv: { args: { month: '2026-12' }, data: 'RECORDED-INV' } } }), actions, undefined, client);
+    ], { _results: { inv: { args: { month: '2026-12' }, data: 'RECORDED-INV' } } }), actions, app, undefined, client);
     await flush(450);
     assert.strictEqual(calls.length, 1, 'only the unrecorded source goes to the wire');
     assert.strictEqual(calls[0][0], 'tax');
@@ -89,7 +94,7 @@ async function main() {
     render.renderA2ui(host, surface([
       { id: 'root', component: 'Column', children: ['head'] },
       refreshText('inv', { month: '2026-12' }),
-    ], {}), actions, undefined, client);
+    ], {}), actions, app, undefined, client);
     await flush(450);
     assert.strictEqual(posts, 1, 'the first run reached the wire');
     await flush(150);

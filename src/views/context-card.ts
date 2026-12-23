@@ -32,7 +32,7 @@ export class ContextMeterCard {
   private readonly costRow: CardRow;
   private status: ContextMeterStatus | null = null;
   private open = false;
-  private closeTimer: ReturnType<typeof setTimeout> | null = null;
+  private closeTimer: number | null = null;
   /** The stable listener identities, so destroy() removes exactly these. */
   private readonly showBound = (): void => this.show();
   private readonly scheduleCloseBound = (): void => this.scheduleClose();
@@ -51,24 +51,24 @@ export class ContextMeterCard {
   };
 
   constructor(private readonly anchor: HTMLElement, host: HTMLElement) {
-    this.el = document.createElement('div');
+    this.el = createDiv();
     this.el.className = 'vink-context-card';
     this.el.id = `vink-context-card-${++cardSeq}`;
     this.el.setAttribute('role', 'tooltip');
     this.el.setAttribute('aria-hidden', 'true');
 
-    const head = document.createElement('div');
+    const head = createDiv();
     head.className = 'vink-context-card-head';
-    const title = document.createElement('span');
+    const title = createSpan();
     title.className = 'vink-context-card-title';
     title.textContent = 'Context';
-    this.headValue = document.createElement('span');
+    this.headValue = createSpan();
     this.headValue.className = 'vink-context-card-value';
     head.append(title, this.headValue);
 
-    const progress = document.createElement('div');
+    const progress = createDiv();
     progress.className = 'vink-context-progress';
-    this.progressFill = document.createElement('div');
+    this.progressFill = createDiv();
     this.progressFill.className = 'vink-context-progress-fill';
     progress.append(this.progressFill);
     this.el.append(head, progress);
@@ -99,12 +99,12 @@ export class ContextMeterCard {
   }
 
   private addRow(label: string): CardRow {
-    const el = document.createElement('div');
+    const el = createDiv();
     el.className = 'vink-context-card-row';
-    const name = document.createElement('span');
+    const name = createSpan();
     name.className = 'vink-context-card-label';
     name.textContent = label;
-    const value = document.createElement('span');
+    const value = createSpan();
     value.className = 'vink-context-card-value';
     el.append(name, value);
     this.el.append(el);
@@ -193,7 +193,7 @@ export class ContextMeterCard {
 
   private scheduleClose(): void {
     this.cancelClose();
-    this.closeTimer = setTimeout(() => {
+    this.closeTimer = window.setTimeout(() => {
       this.closeTimer = null;
       this.hide();
     }, CLOSE_DELAY_MS);
@@ -201,7 +201,7 @@ export class ContextMeterCard {
 
   private cancelClose(): void {
     if (this.closeTimer === null) return;
-    clearTimeout(this.closeTimer);
+    window.clearTimeout(this.closeTimer);
     this.closeTimer = null;
   }
 

@@ -105,9 +105,9 @@ function mountMap(host: HTMLElement, block: MapBlock, ctx: DomainContext, L: Lea
       map.remove();
       return;
     }
-    setTimeout(watchDetach, DETACH_CHECK_MS);
+    window.setTimeout(watchDetach, DETACH_CHECK_MS);
   };
-  setTimeout(watchDetach, DETACH_CHECK_MS);
+  window.setTimeout(watchDetach, DETACH_CHECK_MS);
 
   const points: LatLngExpression[] = [];
   const pin = (lat: number, lng: number, label?: string, detail?: string): void => {
@@ -269,7 +269,7 @@ function mountControls(frame: HTMLElement, map: LeafletMap, block: MapBlock, ctx
     expandButton.replaceChildren(lucide(expanded ? 'collapse' : 'expand', 16, 1.8));
     if (expanded) map.scrollWheelZoom.enable();
     else map.scrollWheelZoom.disable();
-    requestAnimationFrame(() => { map.invalidateSize(); });
+    window.requestAnimationFrame(() => { map.invalidateSize(); });
   });
 }
 

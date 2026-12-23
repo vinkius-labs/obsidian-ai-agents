@@ -23,7 +23,7 @@
  *   when its value prop is bound.
  */
 
-import { MarkdownRenderer, type Component } from 'obsidian';
+import { MarkdownRenderer, type App, type Component } from 'obsidian';
 import { hasLucide, lucide } from '../views/icons';
 import {
   buildSurface,
@@ -88,12 +88,12 @@ export interface SurfaceActions {
  * Renders one A2UI fence into `host`, replacing whatever the host holds.
  * A refresh-capable surface also takes the client the `refresh` call runs on.
  */
-export function renderA2ui(host: HTMLElement, messagesJson: string, actions: SurfaceActions, markdownHost?: Component, refreshClient?: RefreshClient): void {
+export function renderA2ui(host: HTMLElement, messagesJson: string, actions: SurfaceActions, app: App, markdownHost?: Component, refreshClient?: RefreshClient): void {
   // A re-render over the same host disposes the previous surface's watchers
   // first: one live renderer per host, never a leak of past answers.
   activeRenderers.get(host)?.dispose();
   const repair = buildSurface(messagesJson, isRenderable);
-  const renderer = new SurfaceRenderer(host, buildBinder(repair, refreshClient), repair.document ?? emptyDocument(), actions, markdownHost);
+  const renderer = new SurfaceRenderer(host, buildBinder(repair, refreshClient), repair.document ?? emptyDocument(), actions, app, markdownHost);
   activeRenderers.set(host, renderer);
   renderer.mount();
 }
@@ -152,7 +152,7 @@ export class SurfaceRenderer {
   private readonly watchers = new Map<string, () => void>();
   /** Redraws queued by a promise settling, coalesced per component. */
   private readonly scheduled = new Set<string>();
-  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+  private readonly timers = new Set<number>();
   /** Per component and source, the last settled value: re-resolving the same
    * value re-draws nothing, so a refresh never repaints itself in a loop. */
   private readonly settleMemo = new Map<string, string>();
@@ -177,6 +177,7 @@ export class SurfaceRenderer {
     private readonly binder: SurfaceBinder,
     private readonly document: SurfaceDocument,
     public readonly actions: SurfaceActions,
+    public readonly app: App,
     public readonly markdownHost: Component | undefined,
   ) {}
 
@@ -203,7 +204,7 @@ export class SurfaceRenderer {
     for (const off of this.watchers.values()) off();
     this.watchers.clear();
     this.cells.clear();
-    for (const timer of this.timers) clearTimeout(timer);
+    for (const timer of this.timers) window.clearTimeout(timer);
     this.timers.clear();
     this.scheduled.clear();
     this.settleMemo.clear();
@@ -304,7 +305,7 @@ export class SurfaceRenderer {
   private schedule(id: string): void {
     if (this.scheduled.has(id)) return;
     this.scheduled.add(id);
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       this.timers.delete(timer);
       this.scheduled.delete(id);
       this.redraw(id);
@@ -359,7 +360,7 @@ export class SurfaceRenderer {
     const original = Array.from(button.childNodes);
     button.textContent = 'Sent';
     button.disabled = true;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       this.timers.delete(timer);
       button.replaceChildren(...original);
       button.disabled = false;
@@ -566,7 +567,7 @@ function drawText(cell: HTMLElement, renderer: SurfaceRenderer, _component: A2ui
   const text = textValue(props.text);
   const box = cell.createDiv('a2ui-text');
   if (renderer.markdownHost !== undefined) {
-    void MarkdownRenderer.renderMarkdown(text, box, '', renderer.markdownHost);
+    void MarkdownRenderer.render(renderer.app, text, box, '', renderer.markdownHost);
   } else {
     box.setText(text);
   }

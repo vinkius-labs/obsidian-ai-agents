@@ -1,4 +1,4 @@
-import { TFile, TFolder, Vault, normalizePath } from 'obsidian';
+import { FileManager, Notice, TFile, TFolder, Vault, normalizePath, requireApiVersion } from 'obsidian';
 import type { ModelsRef } from './types';
 
 /**
@@ -45,7 +45,7 @@ export class CommandLibrary {
   private readonly commands = new Map<string, SavedCommand>();
   private loading: Promise<void> | null = null;
 
-  constructor(private readonly vault: Vault) {}
+  constructor(private readonly vault: Vault, private readonly fileManager: FileManager) {}
 
   /** Scans the folder. The folder (and two starter commands) appears on the
    * first load, so the feature is discoverable from an empty vault. */
@@ -126,9 +126,24 @@ export class CommandLibrary {
     if (!this.isCommandsPath(path)) return;
     const file = this.vault.getAbstractFileByPath(path);
     if (file instanceof TFile) {
-      await this.vault.trash(file, false);
-      await this.load();
+      // A failed move resolves false (since 1.15.1): the file is still in the
+      // vault, so the row must stay. Only an explicit failure skips the
+      // refresh; undefined (older hosts) keeps the refresh as it always was.
+      if (await this.trash(file) !== false) await this.load();
     }
+  }
+
+  /** Deletion respects the user's trash setting, which lives in FileManager
+   * (1.6.6 onward). On the pre-1.6.6 floor the setting does not exist, and the
+   * forbidden direct Vault primitive is out of reach, so a legacy host is told
+   * an update is needed rather than left with a silent no-op. Returns whether
+   * the move went through. */
+  private async trash(file: TFile): Promise<boolean> {
+    if (requireApiVersion('1.6.6')) {
+      return this.fileManager.trashFile(file);
+    }
+    new Notice('Updating the app is required to move a saved command to the trash.');
+    return false;
   }
 }
 

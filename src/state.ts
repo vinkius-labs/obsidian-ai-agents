@@ -134,7 +134,7 @@ export class VinkiusStore {
   private pendingChatId: string | null = null;
   private readonly listeners = new Set<(event: StoreEvent) => void>();
   private streamDispose: (() => void) | null = null;
-  private renderTimer: ReturnType<typeof setTimeout> | null = null;
+  private renderTimer: number | null = null;
   private onFinalize: FinalizeHandler | null = null;
   private onUserTurn: ((text: string) => Promise<void>) | null = null;
   private pendingComposer: string | null = null;
@@ -164,7 +164,7 @@ export class VinkiusStore {
   /** Which space each attachment uploaded into: the bind only rides a
    *  document whose space still matches the session (send fences it). */
   private readonly knowledgeSpaces = new Map<string, string>();
-  private readonly knowledgePolls = new Map<string, { timer: ReturnType<typeof setTimeout>; attempts: number }>();
+  private readonly knowledgePolls = new Map<string, { timer: number; attempts: number }>();
   /** True once the plugin is unloading: late polls and timers must not write
    *  into the store anymore. */
   private disposed = false;
@@ -1405,7 +1405,7 @@ export class VinkiusStore {
 
   private scheduleRender(): void {
     if (this.renderTimer !== null) return;
-    this.renderTimer = setTimeout(() => {
+    this.renderTimer = window.setTimeout(() => {
       this.renderTimer = null;
       this.emit('changed');
     }, RUN_RENDER_FLUSH_MS);
@@ -1415,7 +1415,7 @@ export class VinkiusStore {
     this.disposed = true;
     this.closeRunStream();
     if (this.renderTimer !== null) {
-      clearTimeout(this.renderTimer);
+      window.clearTimeout(this.renderTimer);
       this.renderTimer = null;
     }
     this.clearKnowledgePolls();
@@ -1562,7 +1562,7 @@ export class VinkiusStore {
 
   private startKnowledgePoll(id: string, attempts = 0): void {
     if (this.disposed || attempts >= POLL_MAX_ATTEMPTS || this.knowledgePolls.has(id)) return;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       this.knowledgePolls.delete(id);
       const attachment = this.pendingKnowledge.find((candidate) => candidate.id === id);
       if (attachment === undefined || attachment.documentId === undefined) return;
@@ -1587,12 +1587,12 @@ export class VinkiusStore {
 
   private stopKnowledgePoll(id: string): void {
     const poll = this.knowledgePolls.get(id);
-    if (poll !== undefined) clearTimeout(poll.timer);
+    if (poll !== undefined) window.clearTimeout(poll.timer);
     this.knowledgePolls.delete(id);
   }
 
   private clearKnowledgePolls(): void {
-    for (const poll of this.knowledgePolls.values()) clearTimeout(poll.timer);
+    for (const poll of this.knowledgePolls.values()) window.clearTimeout(poll.timer);
     this.knowledgePolls.clear();
   }
 }

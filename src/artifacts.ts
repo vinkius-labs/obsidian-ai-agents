@@ -1,5 +1,6 @@
 import { Vault, normalizePath } from 'obsidian';
 import { SESSIONS_FOLDER, ARTIFACTS_FOLDER } from './config';
+import { UUID_PATTERN } from './actions';
 
 export interface RunArtifact {
   runId: string;
@@ -28,6 +29,7 @@ export async function appendTranscript(vault: Vault, path: string, role: 'user' 
 
 export async function writeArtifact(vault: Vault, artifact: RunArtifact): Promise<void> {
   const path = artifactPath(artifact.runId);
+  if (path === null) return;
   await ensureFolder(vault, parentOf(path));
   const lines = [
     '---',
@@ -45,8 +47,14 @@ export function transcriptPathFor(projectSlug: string, title: string): string {
   return normalizePath(`${SESSIONS_FOLDER}/${slugify(projectSlug)}/${slugify(title)}.md`);
 }
 
-function artifactPath(runId: string): string {
-  return normalizePath(`${ARTIFACTS_FOLDER}/${runId}.md`);
+/** The run id names a file inside the vault, so it must be an id and nothing
+ * else: normalizePath collapses slashes but never resolves `..` segments, so a
+ * malformed id from the wire could place the file outside the artifacts
+ * folder. UUID is the ecosystem's id shape (the engine's run ids, the session
+ * refs). A non-matching id writes no artifact; the transcript stays the
+ * durable record. */
+function artifactPath(runId: string): string | null {
+  return UUID_PATTERN.test(runId) ? normalizePath(`${ARTIFACTS_FOLDER}/${runId}.md`) : null;
 }
 
 function parentOf(path: string): string {

@@ -7,4 +7,4 @@ export {
   COMMANDS_FOLDER,
   sanitizeCommandName,
 } from '../src/commands';
-export { TFile, TFolder } from 'obsidian';
+export { TFile, TFolder, setHostGate, notices } from 'obsidian';

@@ -22,7 +22,7 @@ function mount(components, dataModel) {
   const host = new Element('div');
   const repair = render.buildSurface(JSON.stringify({ createSurface: { surfaceId: 'answer', components, dataModel } }));
   assert.ok(repair.document !== null, 'the surface builds');
-  const renderer = new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions);
+  const renderer = new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions, {}, undefined);
   renderer.mount();
   return { host, renderer };
 }
@@ -176,7 +176,7 @@ async function main() {
     ], dataModel: {} } }));
     assert.ok(repair.document !== null, 'the cyclic surface still builds');
     const host = new Element('div');
-    const renderer = new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions);
+    const renderer = new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions, {}, undefined);
     renderer.mount();
     assert.ok(findAll(host, (el) => el.classList.contains('a2ui-cell')).length >= 2, 'both components drew, no stack overflow');
   }
@@ -188,7 +188,7 @@ async function main() {
     ], dataModel: {} } }));
     assert.ok(repair.document !== null);
     const host = new Element('div');
-    new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions).mount();
+    new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions, {}, undefined).mount();
     assert.ok(findAll(host, (el) => el.classList.contains('a2ui-cell')).length >= 1, 'the self-cycle draws its root');
   }
 

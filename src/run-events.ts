@@ -16,7 +16,7 @@ export function openRunEventStream(runId: string, after: number, hooks: RunStrea
   let attempts = 0;
   let stopped = false;
   let openDispose: (() => void) | null = null;
-  let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+  let reconnectTimer: number | undefined;
 
   const replayTailAndEnd = async (): Promise<void> => {
     try {
@@ -44,7 +44,7 @@ export function openRunEventStream(runId: string, after: number, hooks: RunStrea
   const scheduleReconnect = (): void => {
     const delay = RECONNECT_DELAYS_MS[Math.min(attempts, RECONNECT_DELAYS_MS.length - 1)] ?? 250;
     attempts += 1;
-    reconnectTimer = setTimeout(() => {
+    reconnectTimer = window.setTimeout(() => {
       if (stopped) return;
       open();
     }, delay);
@@ -92,7 +92,7 @@ export function openRunEventStream(runId: string, after: number, hooks: RunStrea
   open();
   return () => {
     stopped = true;
-    if (reconnectTimer !== undefined) clearTimeout(reconnectTimer);
+    if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
     openDispose?.();
   };
 }

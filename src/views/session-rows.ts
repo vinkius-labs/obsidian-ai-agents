@@ -128,7 +128,7 @@ function armMarquee(row: HTMLElement, rest: HTMLElement, track: HTMLElement, tex
     if (!document.contains(row)) return;
     const box = rest.clientWidth;
     if (box === 0) {
-      requestAnimationFrame(measure);
+      window.requestAnimationFrame(measure);
       return;
     }
     const overflow = rest.scrollWidth - box;
@@ -144,7 +144,7 @@ function armMarquee(row: HTMLElement, rest: HTMLElement, track: HTMLElement, tex
       span.setText(text);
     }
   };
-  requestAnimationFrame(measure);
+  window.requestAnimationFrame(measure);
 }
 
 export function renderSessionRows(host: HTMLElement, deps: SessionRowDeps, opts?: { emptyText?: string; startIndex?: number }): void {

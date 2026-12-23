@@ -13,9 +13,9 @@ const tmp = process.env.TMPDIR ?? require('node:os').tmpdir();
 install(globalThis);
 const render = requireFromPlugin(path.join(tmp, 'a2ui-check', 'render-bundle.js'));
 
-// The Openverse client runs through the global fetch: a stub that answers
-// each query's phrasings with two open photos, and counts the calls.
-const fetches = [];
+// The photos client rides the host's requestUrl: a fixture that answers
+// each query's phrasings with two open photos, and counts the searches.
+const searches = [];
 const OPEN_PHOTOS = {
   'sim-faz-sentido': [
     { thumbnail: 'https://open.example/6a.jpg', title: 'Six A', creator: 'Ana' },
@@ -26,13 +26,12 @@ const OPEN_PHOTOS = {
     { thumbnail: 'https://open.example/7b.jpg', url: 'https://open.example/7b-full.jpg' },
   ],
 };
-const realFetch = globalThis.fetch;
-globalThis.fetch = (url) => {
-  const query = new URL(url).searchParams.get('q');
-  fetches.push(query);
+render.setRequestFixture(async (request) => {
+  const query = new URL(request.url).searchParams.get('q');
+  searches.push(query);
   const results = (OPEN_PHOTOS[query] ?? []).map((photo) => ({ ...photo }));
-  return Promise.resolve({ ok: true, json: () => Promise.resolve({ results }) });
-};
+  return { status: 200, text: '', json: { results } };
+});
 
 const actions = { onPrompt: () => {}, onOpen: () => {} };
 const flush = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -41,14 +40,14 @@ function mount(components, dataModel = {}) {
   const host = new Element('div');
   const repair = render.buildSurface(JSON.stringify({ createSurface: { surfaceId: 'answer', components, dataModel } }));
   assert.ok(repair.document !== null, 'the surface builds');
-  const renderer = new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions);
+  const renderer = new render.SurfaceRenderer(host, new render.SurfaceBinder(repair.document), repair.document, actions, {}, undefined);
   renderer.mount();
   return { host, renderer };
 }
 
 const mediaBox = (host) => findAll(host, (el) => el.classList.contains('a2ui-media'))[0];
 
-function after() { globalThis.fetch = realFetch; }
+function after() { render.setRequestFixture(null); }
 
 async function main() {
   // 1. The user's exact defect: a Media whose whole payload is a query with
@@ -108,24 +107,24 @@ async function main() {
 
   // 6. No own photos: the query finds them. One search, a stable draw.
   {
-    const before = fetches.length;
+    const before = searches.length;
     const { host, renderer } = mount([
       { id: 'root', component: 'Column', children: ['m'] },
       { id: 'm', component: 'Media', query: 'sim-faz-sentido' },
     ]);
     assert.strictEqual(mediaBox(host), undefined, 'before the search settles the frame is empty, not a void');
     await flush();
-    assert.strictEqual(fetches.length, before + 1, 'the search runs once for the query');
+    assert.strictEqual(searches.length, before + 1, 'the search runs once for the query');
     const box = mediaBox(host);
     assert.strictEqual(box.children.length, 2, 'the query\u2019s open photos draw');
     assert.strictEqual(box.children[0].attributes.src, 'https://open.example/6a.jpg', 'the thumbnail');
     assert.strictEqual(box.children[1].attributes.src, 'https://open.example/6b-full.jpg', 'a full-size url wins over its thumbnail');
-    const calls = fetches.length;
+    const calls = searches.length;
     await flush();
-    assert.strictEqual(fetches.length, calls, 'a settled search never re-runs');
+    assert.strictEqual(searches.length, calls, 'a settled search never re-runs');
     renderer.mount();
     assert.strictEqual(mediaBox(host).children.length, 2, 'a full re-draw keeps the photos');
-    assert.strictEqual(fetches.length, calls, 'the re-draw asks nothing new');
+    assert.strictEqual(searches.length, calls, 'the re-draw asks nothing new');
   }
 
   // 7. Own photos all fail: the frame falls back to the query's photos.
@@ -135,11 +134,11 @@ async function main() {
       { id: 'm', component: 'Media', images: ['https://dead.example/x.jpg'], query: 'q7' },
     ]);
     const box = mediaBox(host);
-    const before = fetches.length;
+    const before = searches.length;
     box.children[0].dispatch('error');
     assert.strictEqual(box.children.length, 0, 'the failed photo is dropped');
     await flush();
-    assert.strictEqual(fetches.length, before + 1, 'the exhaustion search runs once');
+    assert.strictEqual(searches.length, before + 1, 'the exhaustion search runs once');
     const settled = mediaBox(host);
     assert.strictEqual(settled.children.length, 2, 'the query\u2019s photos replace the dead set');
   }

@@ -202,7 +202,7 @@ export class QuickAskModal extends Modal {
       return;
     }
     if (target.editor.getSelection() !== this.options.selection) {
-      new Notice('The selection moved. Use Insert instead.');
+      new Notice('The selection moved. Use insert instead.');
       return;
     }
     target.editor.replaceSelection(this.answer);

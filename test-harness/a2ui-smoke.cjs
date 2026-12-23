@@ -2,6 +2,7 @@
 const assert = require('node:assert');
 const { createRequire } = require('node:module');
 const path = require('node:path');
+require('./renderer-mirror.cjs');
 
 const requireFromPlugin = createRequire(path.join(__dirname, '..', 'package.json'));
 const tmp = process.env.TMPDIR ?? require('node:os').tmpdir();

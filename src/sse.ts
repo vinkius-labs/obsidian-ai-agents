@@ -87,7 +87,7 @@ class SseFrameParser {
 
 class SilenceWatchdog {
   private limitMs: number | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private timer: number | null = null;
 
   constructor(private readonly onDead: () => void) {}
 
@@ -98,13 +98,13 @@ class SilenceWatchdog {
 
   heard(): void {
     if (this.limitMs === null) return;
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.onDead(), this.limitMs);
+    if (this.timer !== null) window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => this.onDead(), this.limitMs);
   }
 
   stop(): void {
     if (this.timer !== null) {
-      clearTimeout(this.timer);
+      window.clearTimeout(this.timer);
       this.timer = null;
     }
   }
@@ -126,14 +126,14 @@ function fetchTransport(): EventStreamTransport {
         deps.onEnd('error');
       });
       parser.onHeartbeat = (limitMs) => watched.setLimit(limitMs);
-      let responseDeadline: ReturnType<typeof setTimeout> | null = null;
+      let responseDeadline: number | null = null;
       const armDeadline = (): void => {
-        if (responseDeadline !== null) clearTimeout(responseDeadline);
-        responseDeadline = setTimeout(() => controller.abort(), RESPONSE_DEADLINE_MS);
+        if (responseDeadline !== null) window.clearTimeout(responseDeadline);
+        responseDeadline = window.setTimeout(() => controller.abort(), RESPONSE_DEADLINE_MS);
       };
       const clearDeadline = (): void => {
         if (responseDeadline !== null) {
-          clearTimeout(responseDeadline);
+          window.clearTimeout(responseDeadline);
           responseDeadline = null;
         }
       };
@@ -182,6 +182,10 @@ function fetchTransport(): EventStreamTransport {
   };
 }
 
-/** The stream rides fetch: the Obsidian renderer (desktop and mobile) always
- *  carries it, so the transport has a single route. */
+/** The stream rides fetch because the transport reads it as a live
+ *  ReadableStream and frames arrive piece by piece. The built-in requestUrl
+ *  hands back the whole body at once (arrayBuffer, json or text, never a
+ *  reader), so it cannot carry a Server-Sent Events stream. This is the one
+ *  place the fetch guidance does not apply: incremental reads need fetch, on
+ *  the desktop and mobile renderers alike. */
 export const eventStreamTransport: EventStreamTransport = fetchTransport();

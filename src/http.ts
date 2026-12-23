@@ -62,16 +62,16 @@ const UPLOAD_DEADLINE_MS = 180_000;
 
 function withDeadline<T>(response: Promise<T>, deadlineMs: number = REQUEST_DEADLINE_MS): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       reject(new ApiError({ code: 'timeout', status: 504, message: 'Vinkius did not answer in time.' }));
     }, deadlineMs);
     response.then(
       (value) => {
-        clearTimeout(timer);
+        window.clearTimeout(timer);
         resolve(value);
       },
       (error) => {
-        clearTimeout(timer);
+        window.clearTimeout(timer);
         reject(error instanceof Error ? error : new Error(String(error)));
       },
     );

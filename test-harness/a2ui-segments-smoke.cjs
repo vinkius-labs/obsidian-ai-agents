@@ -2,7 +2,9 @@
  * view and every note-hosted a2ui fence ride. Covers the three duties the
  * refactor moved there — the split (markdown vs fences), the fence hosts
  * (one element per surface, never shared), and the deps (actions through to
- * the controls, markdown through the renderer). Run:
+ * the controls, markdown through the renderer). The deps carry a stub app:
+ * the markdown branch hands it to the renderer, and the fake renderer refuses
+ * a nullish one, so a dropped app fails this suite, not a user's vault. Run:
  * node test-harness/a2ui-segments-smoke.cjs */
 const assert = require('node:assert');
 const { createRequire } = require('node:module');
@@ -33,7 +35,7 @@ async function main() {
     await segments.renderSegments(
       'intro body\n\n```a2ui\n' + textSurface('first surface') + '\n```\n\n```a2ui\n' + textSurface('second surface') + '\n```',
       host,
-      { actions: { onPrompt: (text) => prompts.push(text), onOpen: () => {} }, markdownHost: {} },
+      { actions: { onPrompt: (text) => prompts.push(text), onOpen: () => {} }, app: {}, markdownHost: {} },
     );
     const fences = findAll(host, (el) => el.classList.contains('a2ui-fence'));
     assert.strictEqual(fences.length, 2, 'each a2ui fence owns one host element');
@@ -54,7 +56,7 @@ async function main() {
         { id: 'go', component: 'Button', label: 'Go', action: { event: { name: 'prompt', context: { text: 'Go ahead' } } } },
       ], {}) + '\n```',
       host,
-      { actions: { onPrompt: (text) => prompts.push(text), onOpen: () => {} }, markdownHost: {} },
+      { actions: { onPrompt: (text) => prompts.push(text), onOpen: () => {} }, app: {}, markdownHost: {} },
     );
     const button = findAll(host, (el) => el.classList.contains('a2ui-button'))[0];
     assert.ok(button !== undefined, 'the Button draws inside the shared path');
@@ -68,7 +70,7 @@ async function main() {
     await segments.renderSegments(
       '```a2ui\nnot json at all\n```',
       host,
-      { actions: { onPrompt: () => {}, onOpen: () => {} }, markdownHost: {} },
+      { actions: { onPrompt: () => {}, onOpen: () => {} }, app: {}, markdownHost: {} },
     );
     const fences = findAll(host, (el) => el.classList.contains('a2ui-fence'));
     assert.strictEqual(fences.length, 1, 'the broken fence still owns one host');

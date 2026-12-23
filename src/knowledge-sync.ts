@@ -46,12 +46,15 @@ export const KNOWLEDGE_DEFAULT_MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const POLL_INTERVAL_MS = 5_000;
 export const POLL_MAX_ATTEMPTS = 20;
 
-export function defaultKnowledgeSyncSettings(): KnowledgeSyncSettings {
+export function defaultKnowledgeSyncSettings(configDir: string): KnowledgeSyncSettings {
   return {
     enabled: false,
     mode: 'auto',
     include: [],
-    exclude: ['Vinkius', '.obsidian', '.trash'],
+    /* The plugin's own folder and the vault's config folder (whatever the user
+     * named it) stay out of scope; the config folder is the source of truth,
+     * never a hardcoded name. */
+    exclude: ['Vinkius', configDir, '.trash'],
     maxFileBytes: KNOWLEDGE_DEFAULT_MAX_FILE_BYTES,
   };
 }
@@ -90,6 +93,10 @@ const QUOTA_EXCEEDED_CODE = 'knowledge_quota_exceeded';
 
 /** The vault reads the engine performs (the seam the tests stub). */
 export interface KnowledgeVaultRead {
+  /** The vault's configuration folder (Vault#configDir), never the literal
+   * `.obsidian`: the user may point it elsewhere. The sync scope drops it so
+   * the app's own settings never ride the wire. */
+  configDir: string;
   /** Every file of the vault, with the fields the scope filter and the cap read. */
   listFiles(): Array<{ path: string; name: string; size: number }>;
   readText(path: string): Promise<string>;
@@ -154,25 +161,27 @@ function isQuotaFailure(error: unknown): boolean {
 }
 
 export class KnowledgeSync {
-  private settings: KnowledgeSyncSettings = defaultKnowledgeSyncSettings();
+  private settings: KnowledgeSyncSettings;
   /** Per-org maps: `maps[orgId][path]`. Switching the org switches the map. */
   private orgMaps: Record<string, Record<string, KnowledgeSyncEntry>> = {};
   private currentOrgId: string | null = null;
   private readonly pending = new Set<string>();
-  private debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private debounceTimer: number | null = null;
   private running = false;
   /** Set on dispose: nothing re-arms after the plugin leaves (poll callbacks
    *  in flight must not re-register once the client is gone). */
   private disposed = false;
   private status: SyncStatus = { syncing: false, lastRunAt: null, lastError: null, queued: 0 };
-  private readonly pollTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly pollTimers = new Map<string, number>();
   private onChange: (() => void) | null = null;
 
   private constructor(
     private readonly client: KnowledgeSyncClient,
     private readonly vault: KnowledgeVaultRead,
     private readonly debug: (line: string) => void,
-  ) {}
+  ) {
+    this.settings = defaultKnowledgeSyncSettings(this.vault.configDir);
+  }
 
   static create(
     client: KnowledgeSyncClient,
@@ -185,7 +194,7 @@ export class KnowledgeSync {
   /** Restores the persisted state (settings + maps) and the active org. */
   load(state: Partial<KnowledgeSyncState> | null, orgId: string | null): void {
     const restored = state?.settings;
-    this.settings = restored === undefined ? defaultKnowledgeSyncSettings() : { ...defaultKnowledgeSyncSettings(), ...restored };
+    this.settings = restored === undefined ? defaultKnowledgeSyncSettings(this.vault.configDir) : { ...defaultKnowledgeSyncSettings(this.vault.configDir), ...restored };
     this.orgMaps = state?.maps ?? {};
     this.currentOrgId = orgId;
   }
@@ -213,7 +222,7 @@ export class KnowledgeSync {
   setOrg(orgId: string | null): void {
     this.currentOrgId = orgId;
     this.cancelQueued();
-    for (const timer of this.pollTimers.values()) clearTimeout(timer);
+    for (const timer of this.pollTimers.values()) window.clearTimeout(timer);
     this.pollTimers.clear();
   }
 
@@ -277,7 +286,7 @@ export class KnowledgeSync {
 
   private schedule(): void {
     if (this.debounceTimer !== null) return;
-    this.debounceTimer = setTimeout(() => {
+    this.debounceTimer = window.setTimeout(() => {
       this.debounceTimer = null;
       void this.processQueue();
     }, 2_000);
@@ -331,7 +340,7 @@ export class KnowledgeSync {
   dispose(): void {
     this.disposed = true;
     this.cancelQueued();
-    for (const timer of this.pollTimers.values()) clearTimeout(timer);
+    for (const timer of this.pollTimers.values()) window.clearTimeout(timer);
     this.pollTimers.clear();
   }
 
@@ -346,7 +355,7 @@ export class KnowledgeSync {
   private cancelQueued(): void {
     this.pending.clear();
     if (this.debounceTimer !== null) {
-      clearTimeout(this.debounceTimer);
+      window.clearTimeout(this.debounceTimer);
       this.debounceTimer = null;
     }
   }
@@ -499,7 +508,7 @@ export class KnowledgeSync {
     if (this.disposed || attempts >= POLL_MAX_ATTEMPTS || this.pollTimers.has(documentId)) return;
     const orgAtStart = this.currentOrgId;
     const live = () => !this.disposed && this.currentOrgId === orgAtStart;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       this.pollTimers.delete(documentId);
       if (!live()) return;
       void this.client

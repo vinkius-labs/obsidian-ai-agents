@@ -25,7 +25,7 @@ export class LoginModal extends Modal {
     const intro = root.createEl('p');
     intro.setText('Approve the code below on the Vinkius page to connect this vault.');
 
-    this.codeEl = root.createEl('div', { cls: 'vinkius-login-code' });
+    this.codeEl = root.createDiv({ cls: 'vinkius-login-code' });
     this.statusEl = root.createEl('p', { cls: 'vinkius-login-status', text: 'Requesting a code…' });
 
     const actions = root.createDiv('vinkius-login-actions');

@@ -134,7 +134,7 @@ function searchedKeywords(args: Record<string, unknown>): string | null {
   return keywords.length > SEARCH_ROW_KEYWORDS ? `${shown}, …` : shown;
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const IDENTIFIER_PATTERN = /^(?:[0-9a-f]{24,}|[A-Za-z0-9_-]{32,})$/;
 const NUMBER_ONLY = /^[\d\s.,:+\-/]+$/;
 

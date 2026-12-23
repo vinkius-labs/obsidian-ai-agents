@@ -70,7 +70,7 @@ export default class VinkiusPlugin extends Plugin {
     geo: { resolvePlace, routeGeometry },
   };
   private statusBar: HTMLElement | null = null;
-  private knowledgePersistTimer: ReturnType<typeof setTimeout> | null = null;
+  private knowledgePersistTimer: number | null = null;
 
   constructor(app: App, manifest: PluginManifest) {
     super(app, manifest);
@@ -81,7 +81,7 @@ export default class VinkiusPlugin extends Plugin {
     this.auth.onStateChanged = () => this.persistAuthState();
     this.store = new VinkiusStore(this.client, this.debug);
     this.store.onSectionsChanged = () => void this.saveState();
-    this.commands = new CommandLibrary(this.app.vault);
+    this.commands = new CommandLibrary(this.app.vault, this.app.fileManager);
     this.knowledgeSync = KnowledgeSync.create(this.client, this.knowledgeVault(), (line) => this.debug.log('knowledge sync', line));
     this.knowledgeSync.setOnChange(() => {
       if (this.statusBar !== null) this.renderStatusBar(this.statusBar);
@@ -93,6 +93,7 @@ export default class VinkiusPlugin extends Plugin {
    *  byte reads (text for the inline arm, bytes for the multipart arm). */
   private knowledgeVault(): KnowledgeVaultRead {
     return {
+      configDir: this.app.vault.configDir,
       listFiles: () =>
         this.app.vault
           .getFiles()
@@ -127,7 +128,7 @@ export default class VinkiusPlugin extends Plugin {
       const lifecycle = new MarkdownRenderChild(el);
       ctx.addChild(lifecycle);
       const fence = el.createDiv('a2ui-fence');
-      renderA2ui(fence, source, this.surfaceActions, lifecycle, this.client);
+      renderA2ui(fence, source, this.surfaceActions, this.app, lifecycle, this.client);
     });
 
     this.registerEvent(
@@ -221,7 +222,7 @@ export default class VinkiusPlugin extends Plugin {
     });
 
     this.register(() => {
-      if (this.knowledgePersistTimer !== null) clearTimeout(this.knowledgePersistTimer);
+      if (this.knowledgePersistTimer !== null) window.clearTimeout(this.knowledgePersistTimer);
       this.store.dispose();
       this.knowledgeSync.dispose();
       void this.saveState();
@@ -341,7 +342,7 @@ export default class VinkiusPlugin extends Plugin {
     });
     this.addCommand({
       id: 'knowledge-sync',
-      name: 'Sync vault to Knowledge Library',
+      name: 'Sync vault to knowledge library',
       callback: () => void this.syncNow(),
     });
     this.addCommand({
@@ -490,7 +491,7 @@ export default class VinkiusPlugin extends Plugin {
    *  crash or a quick close does not lose uploads that already rode. */
   private scheduleKnowledgePersist(): void {
     if (this.knowledgePersistTimer !== null) return;
-    this.knowledgePersistTimer = setTimeout(() => {
+    this.knowledgePersistTimer = window.setTimeout(() => {
       this.knowledgePersistTimer = null;
       void this.saveState();
     }, KNOWLEDGE_PERSIST_FLUSH_MS);
@@ -777,7 +778,7 @@ function commandIdFor(path: string): string {
 
 function rendererOrigin(): string {
   try {
-    const location = (globalThis as { location?: { origin?: string } }).location;
+    const location = (window as { location?: { origin?: string } }).location;
     return location?.origin ?? 'none';
   } catch {
     return 'none';

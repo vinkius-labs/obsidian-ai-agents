@@ -56,7 +56,7 @@ function paint(button: HTMLElement, icon: string, label: string): void {
 function acknowledge(button: HTMLElement): void {
   paint(button, 'check', 'Copied');
   button.addClass('is-done');
-  setTimeout(() => {
+  window.setTimeout(() => {
     if (!button.isConnected) return;
     paint(button, 'copy', button.getAttribute('title') ?? 'Copy');
     button.classList.toggle('is-done', false);

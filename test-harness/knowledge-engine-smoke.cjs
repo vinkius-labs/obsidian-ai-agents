@@ -10,6 +10,7 @@
 const assert = require('node:assert');
 const { createRequire } = require('node:module');
 const path = require('node:path');
+require('./renderer-mirror.cjs');
 
 const requireFromPlugin = createRequire(path.join(__dirname, '..', 'package.json'));
 const tmp = process.env.TMPDIR ?? require('node:os').tmpdir();
@@ -117,10 +118,11 @@ function makeClient(options = {}) {
   return client;
 }
 
-function makeVault(initial) {
+function makeVault(initial, configDir = '.obsidian') {
   const files = new Map(initial.map((file) => [file.path, file]));
   return {
     files,
+    configDir,
     listFiles: () => [...files.values()].map((file) => ({ path: file.path, name: file.name, size: file.bytes.length })),
     readText: async (path) => {
       const file = files.get(path);

@@ -1,4 +1,4 @@
-import { MarkdownRenderer, setIcon, Component } from 'obsidian';
+import { MarkdownRenderer, setIcon, Component, type App } from 'obsidian';
 import { capabilityActionDictionary, summarizeRepeatedSteps } from '../actions';
 import {
   buildFlow,
@@ -215,6 +215,8 @@ export interface TraceContext {
   nowMs: number;
   /** The chat surface the row and subagent detail panels open over. */
   overlayHost: HTMLElement;
+  /** The host app, so markdown prose rows render through the live renderer. */
+  app: App;
   onRedraw: () => void;
   /** The view that hosts the trace, for rendering markdown prose rows. */
   component?: Component;
@@ -663,9 +665,9 @@ function startTapeScroll(tape: HTMLElement): void {
     if (Math.abs(diff) < 0.5) offset = tail;
     else offset += diff * Math.min(1, dt * 5);
     tape.style.transform = `translateX(${-offset}px)`;
-    tapeLoops.set(tape, requestAnimationFrame(frame));
+    tapeLoops.set(tape, window.requestAnimationFrame(frame));
   };
-  tapeLoops.set(tape, requestAnimationFrame(frame));
+  tapeLoops.set(tape, window.requestAnimationFrame(frame));
 }
 
 function positionTapeAtTail(tape: HTMLElement): void {
@@ -699,7 +701,7 @@ function drawProseRow(host: HTMLElement, step: ProjectionStep, context: TraceCon
   const body = row.createDiv('vink-prose');
   if (content === '') return;
   if (context.component !== undefined) {
-    void MarkdownRenderer.renderMarkdown(content, body, '', context.component);
+    void MarkdownRenderer.render(context.app, content, body, '', context.component);
   } else {
     body.setText(content);
   }
@@ -1178,7 +1180,7 @@ function section(host: HTMLElement, title: string, child: HTMLElement): void {
 }
 
 function codeBlock(text: string): HTMLElement {
-  const pre = document.createElement('pre');
+  const pre = createEl('pre');
   pre.addClass('vink-detail-code');
   pre.setText(text);
   return pre;

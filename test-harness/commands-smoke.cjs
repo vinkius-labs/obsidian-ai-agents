@@ -10,11 +10,16 @@ const requireFromPlugin = createRequire(path.join(__dirname, '..', 'package.json
 const tmp = process.env.TMPDIR ?? require('node:os').tmpdir();
 const K = requireFromPlugin(path.join(tmp, 'a2ui-check', 'commands-bundle.js'));
 
-/* A vault keyed by path, the library's only dependency. seedFile/seedFolder
- * plant entries; the library's own calls (createFolder/create/trash) land
- * here too, so the tests see exactly what the library wrote. */
+/* A vault keyed by path, plus the two deletion primitives the library reads:
+ * vault.trash (the pre-1.6.6 host) and fileManager.trashFile (the modern one).
+ * seedFile/seedFolder plant entries; the library's own calls (createFolder/
+ * create/trash) land here too, so the tests see exactly what the library
+ * wrote, and each primitive records whether it ran. */
 function makeVault() {
   const entries = new Map();
+  const trashCalls = [];
+  const trashFileCalls = [];
+  let trashFails = false;
   const record = (path, text, isFolder) => {
     const name = path.slice(path.lastIndexOf('/') + 1);
     const basename = name.endsWith('.md') ? name.slice(0, -3) : name;
@@ -37,6 +42,8 @@ function makeVault() {
 
   return {
     entries,
+    trashCalls,
+    trashFileCalls,
     seedFolder: (folderPath) => record(folderPath, '', true),
     seedFile: (filePath, text) => record(filePath, text, false),
     getAbstractFileByPath: (p) => {
@@ -59,7 +66,15 @@ function makeVault() {
       if (entry === undefined) throw new Error(`no file ${file.path}`);
       return entry.text;
     },
-    trash: async (file) => { entries.delete(file.path); },
+    trash: async (file) => { trashCalls.push(file.path); entries.delete(file.path); },
+    fileManager: {
+      trashFile: async (file) => {
+        trashFileCalls.push(file.path);
+        if (trashFails) return false; // the host refused the move
+        entries.delete(file.path);
+      },
+    },
+    setTrashFailure: (on) => { trashFails = on; },
   };
 }
 
@@ -70,7 +85,7 @@ function plantFiles(vault, files) {
 }
 
 async function newLibrary(vault) {
-  const library = new K.CommandLibrary(vault);
+  const library = new K.CommandLibrary(vault, vault.fileManager);
   await library.load();
   return library;
 }
@@ -170,8 +185,44 @@ async function testCreateRemove() {
   await library.remove(path);
   assert.equal(library.list().some((item) => item.name === 'My Command'), false);
   assert.equal(vault.getAbstractFileByPath(path), null);
+  // The modern host: deletion rides FileManager.trashFile, never Vault.trash.
+  assert.deepEqual(vault.trashFileCalls, [path], 'fileManager.trashFile was the primitive');
+  assert.deepEqual(vault.trashCalls, [], 'Vault.trash is untouched on a modern host');
   // Removing a missing file is a no-op, never a throw.
   await library.remove('Vinkius/Commands/Ghost.md');
+}
+
+async function testLegacyTrashFallback() {
+  K.setHostGate(false);
+  K.notices.length = 0;
+  try {
+    const vault = makeVault();
+    const library = await newLibrary(vault);
+    await library.create('Legacy');
+    // No trash primitive exists on the pre-1.6.6 floor, so the library tells the
+    // user rather than touching the forbidden Vault method or the file.
+    await library.remove('Vinkius/Commands/Legacy.md');
+    assert.equal(K.notices.length, 1, 'the legacy host is told an update is needed');
+    assert.match(K.notices[0], /Updating the app/);
+    assert.equal(vault.getAbstractFileByPath('Vinkius/Commands/Legacy.md') !== null, true, 'the file survives the legacy delete');
+    assert.deepEqual(vault.trashCalls, [], 'Vault.trash is never called');
+    assert.deepEqual(vault.trashFileCalls, [], 'fileManager.trashFile never runs on a legacy host');
+  } finally {
+    K.setHostGate(true);
+    K.notices.length = 0;
+  }
+}
+
+async function testFailedTrashKeepsRow() {
+  const vault = plantFiles(makeVault(), [['keep.md', 'Body.']]);
+  const library = await newLibrary(vault);
+  vault.setTrashFailure(true);
+  // The host resolves false when the file cannot move: the file is still in
+  // the vault, so the row must survive the failed delete.
+  await library.remove('Vinkius/Commands/keep.md');
+  assert.deepEqual(vault.trashFileCalls, ['Vinkius/Commands/keep.md'], 'the attempt reached the primitive');
+  assert.ok(library.list().some((item) => item.name === 'keep'), 'the row survives the failed move');
+  assert.ok(vault.getAbstractFileByPath('Vinkius/Commands/keep.md') !== null, 'the file is untouched');
 }
 
 async function testSanitize() {
@@ -197,6 +248,10 @@ async function testSanitize() {
   console.log('PASS path guard');
   await testCreateRemove();
   console.log('PASS create and remove (duplicate and empty refused)');
+  await testLegacyTrashFallback();
+  console.log('PASS legacy trash guard (Notice, no Vault.trash on a pre-1.6.6 host)');
+  await testFailedTrashKeepsRow();
+  console.log('PASS failed trash keeps the row (a refused move never drops the entry)');
   await testSanitize();
   console.log('PASS name sanitize');
 

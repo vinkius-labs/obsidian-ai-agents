@@ -7,7 +7,11 @@
  *  `minimax` ship SVG, the rest PNG; there is no logo for `openai-compatible` (the app
  *  draws a globe instead), and `custom.png` is an SPA fallback, not an image. */
 
-const BYOK_PROVIDER_KINDS = [
+/* These lists feed the ByokProviderKind and ByokApiFormat types below. Their
+ * values are never imported, but the export is what keeps the linter from
+ * calling them dead (used only as a type); the check is not ours to disable.
+ * Dropping the export was tested: it brings the warning back. */
+export const BYOK_PROVIDER_KINDS = [
   'openai',
   'anthropic',
   'google',
@@ -32,7 +36,7 @@ const BYOK_PROVIDER_KINDS = [
 
 export type ByokProviderKind = (typeof BYOK_PROVIDER_KINDS)[number];
 
-const BYOK_API_FORMATS = ['openai-responses', 'openai-chat-completions', 'anthropic-messages'] as const;
+export const BYOK_API_FORMATS = ['openai-responses', 'openai-chat-completions', 'anthropic-messages'] as const;
 
 export type ByokApiFormat = (typeof BYOK_API_FORMATS)[number];
 

@@ -36,7 +36,7 @@ const CACHE_SIZE = 64;
 
 export class RefreshRunner {
   private readonly cache = new Map<string, Promise<RefreshOutcome>>();
-  private readonly quietTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly quietTimers = new Map<string, number>();
   /**
    * Keys that failed recently, with how often and when. A failed key waits
    * out an exponential window (300 ms doubling to 3 s) before the runtime is
@@ -77,9 +77,9 @@ export class RefreshRunner {
     const cooled = this.cooling(key);
     if (cooled !== null) return cooled;
     const existing = this.quietTimers.get(key);
-    if (existing !== undefined) clearTimeout(existing);
+    if (existing !== undefined) window.clearTimeout(existing);
     const run = new Promise<RefreshOutcome>((resolve) => {
-      const timer = setTimeout(() => {
+      const timer = window.setTimeout(() => {
         this.quietTimers.delete(key);
         this.client
           .a2uiRefresh(source, args)

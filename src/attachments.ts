@@ -178,7 +178,7 @@ export async function readClipboardFile(file: File): Promise<WorkspaceAttachment
   }
   const textType = TEXT_MEDIA_TYPE[extension];
   if (textType === undefined) {
-    new Notice('PDFs and Office documents travel through the web app.');
+    new Notice('PDFs and office documents travel through the web app.');
     return null;
   }
   return textAttachment({

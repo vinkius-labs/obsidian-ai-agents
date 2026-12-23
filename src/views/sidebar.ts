@@ -49,7 +49,7 @@ function treePaint(tree: TreeView): TreePaint {
 
 export class SessionsView extends ItemView {
   private unsub: (() => void) | null = null;
-  private timeTicker: ReturnType<typeof setInterval> | null = null;
+  private timeTicker: number | null = null;
   private sentinelObserver: IntersectionObserver | null = null;
   private lastScrolledActiveId: string | null = null;
   private hydrated = false;
@@ -78,7 +78,7 @@ export class SessionsView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.unsub = this.ctx.store.subscribe(() => void this.render());
-    this.timeTicker = setInterval(() => this.tickTimes(), TIME_TICK_MS);
+    this.timeTicker = window.setInterval(() => this.tickTimes(), TIME_TICK_MS);
     this.contentEl.addEventListener('keydown', (event) => this.onTreeKeys(event));
     void this.ensureBrandLogo();
     await this.render();
@@ -86,7 +86,7 @@ export class SessionsView extends ItemView {
 
   async onClose(): Promise<void> {
     if (this.unsub !== null) this.unsub();
-    if (this.timeTicker !== null) clearInterval(this.timeTicker);
+    if (this.timeTicker !== null) window.clearInterval(this.timeTicker);
     if (this.sentinelObserver !== null) this.sentinelObserver.disconnect();
     this.sentinelObserver = null;
     this.contentEl.empty();

@@ -3,7 +3,9 @@
  * classList, attributes, style, listeners, createElementNS), the host surface
  * the icon factory reads (DOMParser, document.importNode, childNodes,
  * replaceChildren) and the innerHTML serialization the marker assertions
- * read. Not a browser. */
+ * read. The renderer globals mirror Electron's: window names globalThis and
+ * the create* helpers ride the same scope (the popout law reads window.*). Not
+ * a browser. */
 
 'use strict';
 
@@ -154,18 +156,7 @@ class Element {
   createEl(name, props) {
     const el = new Element(name);
     this.appendChild(el);
-    if (typeof props === 'string') {
-      el.className = props;
-    } else if (props !== null && typeof props === 'object') {
-      if (props.cls !== undefined) el.className = props.cls;
-      if (props.text !== undefined) el.setText(props.text);
-      if (props.attr !== undefined) {
-        for (const [key, value] of Object.entries(props.attr)) el.setAttribute(key, value);
-      }
-      if (props.type !== undefined) el.type = props.type;
-      if (props.placeholder !== undefined) el.placeholder = props.placeholder;
-      if (props.value !== undefined) el.value = props.value;
-    }
+    applyProps(el, props);
     return el;
   }
 
@@ -212,6 +203,25 @@ function matchesSelector(node, selector) {
   } else if (node.tagName !== head) return false;
   if (attr !== undefined && node.attributes[attr] !== value) return false;
   return true;
+}
+
+/** The props bucket every create* helper reads (element method and global
+ *  alike, so the two stay in one law). */
+function applyProps(el, props) {
+  if (typeof props === 'string') {
+    el.className = props;
+    return;
+  }
+  if (props !== null && typeof props === 'object') {
+    if (props.cls !== undefined) el.className = props.cls;
+    if (props.text !== undefined) el.setText(props.text);
+    if (props.attr !== undefined) {
+      for (const [key, value] of Object.entries(props.attr)) el.setAttribute(key, value);
+    }
+    if (props.type !== undefined) el.type = props.type;
+    if (props.placeholder !== undefined) el.placeholder = props.placeholder;
+    if (props.value !== undefined) el.value = props.value;
+  }
 }
 
 /** Serializes an element tree back to markup (the innerHTML read). */
@@ -281,6 +291,19 @@ function install(target, writes) {
       },
     },
   };
+  /* Electron's renderer IS the global: window names globalThis, and the host
+   * injects the create* helpers into that same scope. Code that rides
+   * window.setTimeout / window.requestAnimationFrame (the popout law) reads the
+   * same objects the shim installed here. */
+  target.window = target;
+  const makeElement = (tag, props) => {
+    const el = document.createElement(tag);
+    applyProps(el, props);
+    return el;
+  };
+  target.createEl = makeElement;
+  target.createDiv = (props) => makeElement('div', props);
+  target.createSpan = (props) => makeElement('span', props);
   target.document = document;
   target.DOMParser = class DOMParser {
     parseFromString(markup) {

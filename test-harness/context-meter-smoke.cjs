@@ -5,6 +5,7 @@
 const assert = require('node:assert');
 const { createRequire } = require('node:module');
 const path = require('node:path');
+require('./renderer-mirror.cjs');
 
 const requireFromPlugin = createRequire(path.join(__dirname, '..', 'package.json'));
 const tmp = process.env.TMPDIR ?? require('node:os').tmpdir();
@@ -365,12 +366,11 @@ async function cardSuite() {
     for (const fn of documentListeners.get(type) ?? []) fn(event);
   };
   document.body = new Element('body');
-  globalThis.window = {
-    innerWidth: 1200,
-    innerHeight: 800,
-    addEventListener() {},
-    removeEventListener() {},
-  };
+  /* The renderer IS the global (Electron): the card reads the viewport size and
+   * the timer surface off window, so the mirror carries them. */
+  globalThis.window = globalThis;
+  globalThis.innerWidth = 1200;
+  globalThis.innerHeight = 800;
 
   const { ContextMeterCard } = requireFromPlugin(path.join(tmp, 'a2ui-check', 'context-card-bundle.js'));
 

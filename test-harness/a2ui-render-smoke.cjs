@@ -83,7 +83,7 @@ async function main() {
       { id: 'root', component: 'Column', children: ['link', 'bad'] },
       { id: 'link', component: 'Button', label: 'Pricing', action: { functionCall: { '@call': 'openUrl', args: { url: 'https://vinkius.com/pricing' } } } },
       { id: 'bad', component: 'Button', label: 'No', action: { functionCall: { '@call': 'openUrl', args: { url: 'javascript:alert(1)' } } } },
-    ], {}, actions));
+    ], {}), actions);
 
     const anchors = findAll(host, (el) => el.tagName === 'a');
     assert.strictEqual(anchors.length, 1, 'only the safe destination is a link');
@@ -107,7 +107,7 @@ async function main() {
       { id: 'mixed', component: 'Row', children: ['txt', 'b-ok'] },
       { id: 'txt', component: 'Text', text: 'Mixed row.' },
       { id: 'b-ok', component: 'Button', label: 'Ok', action: { event: { name: 'prompt', context: { text: 'Ok' } } } },
-    ], {}, actions));
+    ], {}), actions);
 
     const lanes = findAll(host, (el) => el.classList.contains('a2ui-row-actions'));
     assert.strictEqual(lanes.length, 1, 'the buttons-only row draws the action lane');

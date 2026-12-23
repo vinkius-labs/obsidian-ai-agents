@@ -1,7 +1,7 @@
 {
 	"name": "vinkius-obsidian",
-	"version": "0.1.1",
-	"description": "Vinkius agents inside Obsidian: sessions, spaces and live runs.",
+	"version": "0.1.2",
+	"description": "Run Vinkius agents inside your vault. Open sessions, manage spaces, and watch live runs land in markdown you own.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

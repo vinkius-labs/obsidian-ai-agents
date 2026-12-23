@@ -28,7 +28,7 @@ function contextWindowLabel(tokens: number | null | undefined): string {
 /** Brand strip: display name only, shared by the provider and model dialogs. */
 function drawBrandStrip(root: HTMLElement, name: string): void {
   const strip = root.createDiv('vink-byok-brand-strip');
-  strip.createEl('span', { cls: 'vink-byok-brand-name', text: name });
+  strip.createSpan({ cls: 'vink-byok-brand-name', text: name });
 }
 
 /** Shared form primitives so the BYOK dialogs match the NameDialog field idiom. */
@@ -286,7 +286,7 @@ export class ProviderModal extends Modal {
       tile.style.backgroundColor = preset.brandColor;
       tile.style.color = tileInk(preset.brandForeground);
       renderProviderLogo(tile, preset, 'vink-byok-tile-logo', 28);
-      tile.createEl('span', { cls: 'vink-byok-tile-label', text: preset.label });
+      tile.createSpan({ cls: 'vink-byok-tile-label', text: preset.label });
       tile.addEventListener('click', () => this.pickPreset(preset.kind));
       this.tiles.set(preset.kind, tile);
     }
@@ -531,9 +531,9 @@ export class ProviderModal extends Modal {
     this.modelDrafts.forEach((draft, index) => {
       const row = host.createDiv('vink-byok-draft');
       const main = row.createDiv('vink-byok-draft-main');
-      main.createEl('span', { cls: 'vink-byok-model-name', text: draft.name });
+      main.createSpan({ cls: 'vink-byok-model-name', text: draft.name });
       const meta: string[] = [draft.modelId, contextWindowLabel(draft.contextWindowTokens)].filter((part) => part !== '');
-      main.createEl('span', { cls: 'vink-field-hint', text: meta.join(' · ') });
+      main.createSpan({ cls: 'vink-field-hint', text: meta.join(' · ') });
       const remove = row.createEl('button', { text: 'Remove', attr: { type: 'button' } });
       remove.addEventListener('click', () => this.removeModelDraft(index));
     });
@@ -593,7 +593,7 @@ export class ProviderModal extends Modal {
     const preset = findPreset(this.kind);
     strip.style.display = preset === null ? 'none' : '';
     if (preset === null) return;
-    strip.createEl('span', { cls: 'vink-byok-brand-name', text: preset.label });
+    strip.createSpan({ cls: 'vink-byok-brand-name', text: preset.label });
   }
 
   private providerValid(): boolean {
@@ -637,7 +637,7 @@ export class ProviderModal extends Modal {
     if (key !== null) {
       const editingSaved = this.opts.initial !== undefined && this.opts.initial.hasCredential;
       if (preset.requiresCredential) {
-        key.placeholder = 'sk-…';
+        key.placeholder = 'API key';
         this.keyHint?.setText(
           editingSaved && key.value.trim() === ''
             ? 'Stored securely by Vinkius. Leave empty to keep the saved key.'
@@ -904,14 +904,14 @@ export class ProviderModelsModal extends Modal {
     const row = list.createDiv('vink-byok-row');
     const column = row.createDiv('vink-byok-row-main');
     const titleRow = column.createDiv('vink-byok-title-row');
-    titleRow.createEl('span', { cls: 'vink-byok-model-name', text: entry.name });
+    titleRow.createSpan({ cls: 'vink-byok-model-name', text: entry.name });
     if (activeModel !== null && activeModel.providerId === entry.providerId && activeModel.modelId === entry.id) {
       titleRow.createSpan({ cls: 'vink-byok-active', text: 'In use' });
     }
     const meta: string[] = [entry.id];
     const context = contextWindowLabel(entry.contextWindowTokens);
     if (context !== '') meta.push(context);
-    column.createEl('span', { cls: 'vink-field-hint', text: meta.join(' · ') });
+    column.createSpan({ cls: 'vink-field-hint', text: meta.join(' · ') });
 
     const controls = row.createDiv('vink-byok-row-controls');
     // Destructive on the left; the action buttons sit to its right.

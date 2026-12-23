@@ -901,6 +901,7 @@ export class ChatView extends ItemView {
       state,
       nowMs: Date.now(),
       overlayHost: this.contentEl,
+      app: this.app,
       component: this,
       onRedraw: () => {
         this.syncTimeline(article, runId, key);
@@ -1526,7 +1527,7 @@ export class ChatView extends ItemView {
       extractSessionMentions(value.slice(0, caret)).text.length,
       lifted.text.length,
     );
-    requestAnimationFrame(() => input.setSelectionRange(nextCaret, nextCaret));
+    window.requestAnimationFrame(() => input.setSelectionRange(nextCaret, nextCaret));
   }
 
   private maybeOpenTrigger(value: string): void {
@@ -1580,7 +1581,7 @@ export class ChatView extends ItemView {
   }
 
   private async buildMessageElement(message: WorkspaceMessage): Promise<HTMLElement> {
-    const article = document.createElement('article');
+    const article = createEl('article');
     article.className = `vink-message is-${message.role}`;
     article.setAttribute('data-slot', 'message');
     article.setAttribute('data-from', message.role);
@@ -1730,6 +1731,7 @@ export class ChatView extends ItemView {
 
   private async renderSegments(content: string, host: HTMLElement): Promise<void> {
     await renderSegmentsOnto(content, host, {
+      app: this.app,
       actions: this.ctx.actions,
       markdownHost: this,
       refresh: this.ctx.refresh,
@@ -1898,7 +1900,7 @@ export class ChatView extends ItemView {
     const host = this.answerRegion;
     if (host === null) return;
     const atBuild = this.liveSignature;
-    const box = document.createElement('div');
+    const box = createDiv();
     await this.renderSegments(truncateAtFenceStart(text), box);
     if (atBuild !== this.liveSignature) return;
     host.empty();
@@ -1953,6 +1955,7 @@ export class ChatView extends ItemView {
       state: this.traceState,
       nowMs: Date.now(),
       overlayHost: this.contentEl,
+      app: this.app,
       component: this,
       onRedraw: () => this.rerenderTrace(),
     };
@@ -2361,7 +2364,7 @@ function button(host: HTMLElement, opts: ButtonOptions): ButtonComponent {
   if (opts.icon !== undefined) component.setIcon(opts.icon);
   if (opts.tooltip !== undefined) component.setTooltip(opts.tooltip);
   if (opts.cta === true) component.setCta();
-  if (opts.warning === true) component.setWarning();
+  if (opts.warning === true) component.buttonEl.addClass('mod-warning');
   if (opts.disabled === true) component.setDisabled(true);
   if (opts.cls !== undefined) component.setClass(opts.cls);
   if (opts.onClick !== undefined) component.onClick(opts.onClick);
@@ -2601,7 +2604,7 @@ class SuggestionPanel {
     this.applyFilter(true);
     document.addEventListener('keydown', this.keyHandler, true);
     document.addEventListener('pointerdown', this.outsideHandler, true);
-    if (opts.search !== false) requestAnimationFrame(() => this.search.inputEl.focus());
+    if (opts.search !== false) window.requestAnimationFrame(() => this.search.inputEl.focus());
   }
 
   setItems(items: PanelItem[]): void {

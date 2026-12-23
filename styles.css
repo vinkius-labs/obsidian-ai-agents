@@ -7016,7 +7016,7 @@ body.theme-dark .a2ui-surface .a2ui-metric::after {
 .a2ui-surface .a2ui-map .leaflet-image-layer,
 .a2ui-surface .a2ui-map .leaflet-pane > svg path { pointer-events: none; }
 .a2ui-surface .a2ui-map .leaflet-marker-icon.leaflet-interactive,
-.a2ui-surface .a2ui-map .leaflet-pane > svg path.leaflet-interactive { pointer-events: visiblePainted; pointer-events: auto; }
+.a2ui-surface .a2ui-map .leaflet-pane > svg path.leaflet-interactive { pointer-events: auto; }
 .a2ui-surface .a2ui-map .leaflet-interactive { cursor: pointer; }
 .a2ui-surface .a2ui-map .leaflet-grab { cursor: grab; }
 .a2ui-surface .a2ui-map .leaflet-dragging .leaflet-grab { cursor: grabbing; }

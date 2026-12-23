@@ -7,6 +7,7 @@
 const assert = require('node:assert');
 const { createRequire } = require('node:module');
 const path = require('node:path');
+require('./renderer-mirror.cjs');
 
 const requireFromPlugin = createRequire(path.join(__dirname, '..', 'package.json'));
 const tmp = process.env.TMPDIR ?? require('node:os').tmpdir();
@@ -18,10 +19,11 @@ const { ApiError } = K;
 const textBytes = (text) => Uint8Array.from(Buffer.from(text, 'utf8'));
 
 /** A vault the test mutates in place: the files map is the fixture. */
-function makeVault(initial) {
+function makeVault(initial, configDir = '.obsidian') {
   const files = new Map(initial.map((file) => [file.path, file]));
   return {
     files,
+    configDir,
     listFiles: () => [...files.values()].map((file) => ({ path: file.path, name: file.name, size: file.bytes.length })),
     readText: async (path) => {
       const file = files.get(path);
@@ -183,11 +185,16 @@ function testContentHash() {
 }
 
 function testScopeFilter() {
-  const settings = K.defaultKnowledgeSyncSettings();
+  const settings = K.defaultKnowledgeSyncSettings('.obsidian');
   assert.equal(K.syncFileInScope('Notes/a.md', settings), true);
   assert.equal(K.syncFileInScope('Vinkius/Sessions/x.md', settings), false);
   assert.equal(K.syncFileInScope('.obsidian/app.json', settings), false);
   assert.equal(K.syncFileInScope('.trash/old.md', settings), false);
+  // The config folder is whatever the vault names, not a hardcoded literal: a
+  // renamed config dir leaves its own files out of scope and no longer leaks.
+  const renamed = K.defaultKnowledgeSyncSettings('settings-here');
+  assert.equal(K.syncFileInScope('settings-here/app.json', renamed), false);
+  assert.equal(K.syncFileInScope('.obsidian/app.json', renamed), true);
   // Extensions are not the scope's job: `knowledgeFileRefusal` refuses what
   // the pipeline rejects; the scope only decides directories.
   assert.equal(K.syncFileInScope('Docs/binary.exe', settings), true);

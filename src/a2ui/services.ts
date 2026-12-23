@@ -22,12 +22,12 @@ const ROUTE_DEADLINE_MS = 10_000;
 
 function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       reject(new Error('lookup deadline'));
     }, ms);
     promise.then(
-      (value) => { clearTimeout(timer); resolve(value); },
-      (error: unknown) => { clearTimeout(timer); reject(error instanceof Error ? error : new Error(String(error))); },
+      (value) => { window.clearTimeout(timer); resolve(value); },
+      (error: unknown) => { window.clearTimeout(timer); reject(error instanceof Error ? error : new Error(String(error))); },
     );
   });
 }
@@ -39,7 +39,7 @@ let lastCallAt = 0;
 function serial<T>(run: () => Promise<T>): Promise<T> {
   const next = tail.then(async (): Promise<T> => {
     const wait = Math.max(0, lastCallAt + NOMINATIM_MIN_INTERVAL_MS - Date.now());
-    if (wait > 0) await new Promise((resolve) => { setTimeout(resolve, wait); });
+    if (wait > 0) await new Promise((resolve) => { window.setTimeout(resolve, wait); });
     lastCallAt = Date.now();
     return run();
   });

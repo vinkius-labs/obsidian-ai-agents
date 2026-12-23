@@ -6,6 +6,7 @@
  * never asks twice; any failure is simply no photo.
  */
 
+import { requestUrl } from 'obsidian';
 import { isRecord } from './model';
 import type { GalleryImage } from './canonical/gallery';
 
@@ -41,9 +42,11 @@ function toImage(result: OpenverseResult): GalleryImage | null {
 async function request(query: string, limit: number): Promise<GalleryImage[]> {
   const params = new URLSearchParams({ q: query, page_size: String(limit), mature: 'false' });
   try {
-    const response = await fetch(`${OPENVERSE_SEARCH}?${params.toString()}`);
-    if (!response.ok) return [];
-    const data: unknown = await response.json();
+    /* requestUrl, not fetch: the renderer's request rides the host's HTTP layer
+     * (no CORS wall), and the search is a single buffered JSON GET. */
+    const response = await requestUrl({ url: `${OPENVERSE_SEARCH}?${params.toString()}` });
+    if (response.status < 200 || response.status >= 300) return [];
+    const data: unknown = response.json;
     const results = isRecord(data) && Array.isArray(data.results) ? (data.results as unknown[]) : [];
     return results.map((entry) => (isRecord(entry) ? toImage(entry) : null)).filter((image): image is GalleryImage => image !== null);
   } catch {

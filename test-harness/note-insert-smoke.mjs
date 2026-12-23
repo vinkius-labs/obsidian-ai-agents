@@ -22,6 +22,9 @@ export class MarkdownView {
   constructor(leaf, editor, file) { this.leaf = leaf; this.editor = editor; this.file = file; }
 }
 export class TFile {}
+/** Modern host: every capability the plugin gates on is present (the reveal
+ *  leaf gate rides the real route). */
+export function requireApiVersion() { return true; }
 `,
 );
 
