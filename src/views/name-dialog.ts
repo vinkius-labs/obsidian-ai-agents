@@ -65,7 +65,7 @@ export class NameDialogModal extends Modal {
     const brand = root.createDiv('vink-name-brand');
     this.brand = brand;
     const tile = brand.createDiv('vink-name-tile');
-    tile.innerHTML = lucide('layers', 48, 1.4);
+    tile.replaceChildren(lucide('layers', 48, 1.4));
     const brandCopy = brand.createDiv('vink-name-copy');
     this.previewTitle = brandCopy.createEl('p', { cls: 'vink-name-title', text: this.previewName() });
     brandCopy.createEl('p', { cls: 'vink-name-desc', text: this.opts.description });
@@ -186,12 +186,12 @@ export class NameDialogModal extends Modal {
     const dot = swatch.createSpan('vink-swatch-dot');
     if (hex === null) {
       const slash = dot.createSpan('vink-swatch-slash');
-      slash.innerHTML = lucide('circle-slash', 14, 1.8);
+      slash.replaceChildren(lucide('circle-slash', 14, 1.8));
     } else {
       dot.style.setProperty('--vk-swatch', hex);
       dot.style.setProperty('--vk-swatch-ink', readableInk(hex));
       const check = dot.createSpan('vink-swatch-check');
-      check.innerHTML = lucide('check', 13, 3);
+      check.replaceChildren(lucide('check', 13, 3));
     }
 
     input.addEventListener('change', () => {
@@ -271,7 +271,7 @@ export class NameDialogModal extends Modal {
         cls: 'vink-tag-remove',
         attr: { type: 'button', 'aria-label': `Remove ${tag}` },
       });
-      remove.innerHTML = lucide('x', 12, 2.2);
+      remove.replaceChildren(lucide('x', 12, 2.2));
       remove.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -296,7 +296,7 @@ export class NameDialogModal extends Modal {
     for (const suggestion of available) {
       const chip = host.createEl('button', { cls: 'vink-suggestion', attr: { type: 'button' } });
       const plus = chip.createSpan('vink-suggestion-plus');
-      plus.innerHTML = lucide('plus', 12, 2.2);
+      plus.replaceChildren(lucide('plus', 12, 2.2));
       chip.createSpan({ cls: 'vink-suggestion-label', text: suggestion });
       chip.addEventListener('click', () => {
         this.addTags([suggestion]);

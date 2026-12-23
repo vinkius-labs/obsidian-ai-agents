@@ -17,3 +17,9 @@ export function normalizePath(path: string): string {
 export async function requestUrl(): Promise<never> {
   throw new Error('requestUrl must not fire in the quick-run composition test');
 }
+
+/** Modern host: every capability the plugin gates on is present. A fake that
+ *  claims otherwise would silently test the degraded path. */
+export function requireApiVersion(_minVersion: string): boolean {
+  return true;
+}

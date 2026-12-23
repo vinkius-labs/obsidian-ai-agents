@@ -145,7 +145,7 @@ export interface SurfaceBinderOptions {
    * (today only `refresh`). Returns the value, or a promise of it; the binder
    * re-notifies the watcher when a promise settles.
    */
-  hostFunction?: (name: string, resolvedArgs: Record<string, unknown>) => unknown | Promise<unknown>;
+  hostFunction?: (name: string, resolvedArgs: Record<string, unknown>) => unknown;
 }
 
 /** Two-way binding for one component prop. */
@@ -206,7 +206,7 @@ export class SurfaceBinder {
     const results: Record<string, RefreshResult> = {};
     for (const [key, entry] of Object.entries(holder)) {
       if (isRecord(entry) && isRecord(entry['args'])) {
-        results[key] = { args: entry['args'] as Record<string, unknown>, data: entry['data'] };
+        results[key] = { args: entry['args'], data: entry['data'] };
       }
     }
     return results;
@@ -231,15 +231,16 @@ export class SurfaceBinder {
         set(): void {},
       };
     }
-    const binder = this;
+    const readValue = (target: string): unknown => this.read(target);
+    const writeValue = (target: string, value: unknown): void => this.setValue(target, value);
     const path = absolutePath(raw['@path'], '/');
     return {
       bound: true,
       get value(): unknown {
-        return binder.read(path);
+        return readValue(path);
       },
       set(value: unknown): void {
-        binder.setValue(path, value);
+        writeValue(path, value);
       },
     };
   }
@@ -438,7 +439,7 @@ function assemble(messages: JsonRecord[], dropped: ReadonlySet<string>): Surface
       if (Array.isArray(body['components'])) {
         for (const entry of body['components']) {
           if (!isRecord(entry) || typeof entry['id'] !== 'string' || dropped.has(entry['id'])) continue;
-          const id = entry['id'] as string;
+          const id = entry['id'];
           const component = typeof entry['component'] === 'string' ? entry['component'] : '';
           if (component === '') continue;
     // updateComponents replaces a component's properties wholesale; the protocol
@@ -449,7 +450,7 @@ function assemble(messages: JsonRecord[], dropped: ReadonlySet<string>): Surface
       if (isRecord(create) && isRecord(create['dataModel'])) data = deepClone(create['dataModel']) as Record<string, unknown>;
     }
     if (isRecord(dataUpdate) && dataUpdate['surfaceId'] === ANSWER_SURFACE_ID) {
-      const path = typeof dataUpdate['path'] === 'string' ? (dataUpdate['path'] as string) : '/';
+      const path = typeof dataUpdate['path'] === 'string' ? dataUpdate['path'] : '/';
       data = writePointer(data, path, deepClone(dataUpdate['value']));
     }
   }
@@ -512,13 +513,13 @@ export function childRefs(component: A2uiComponent): string[] {
   if (Array.isArray(many)) {
     for (const entry of many) {
       if (typeof entry === 'string') refs.push(entry);
-      else if (isRecord(entry) && typeof entry['id'] === 'string') refs.push(entry['id'] as string);
+      else if (isRecord(entry) && typeof entry['id'] === 'string') refs.push(entry['id']);
     }
   }
   const instances = component['instances'];
   if (Array.isArray(instances)) {
     for (const entry of instances) {
-      if (isRecord(entry) && typeof entry['id'] === 'string') refs.push(entry['id'] as string);
+      if (isRecord(entry) && typeof entry['id'] === 'string') refs.push(entry['id']);
     }
   }
   return refs;

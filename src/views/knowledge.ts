@@ -127,7 +127,7 @@ export class KnowledgePanelView extends ItemView {
   private queueRender(): void {
     if (this.renderQueued) return;
     this.renderQueued = true;
-    Promise.resolve().then(() => {
+    void Promise.resolve().then(() => {
       this.renderQueued = false;
       this.render();
     });
@@ -223,14 +223,14 @@ export class KnowledgePanelView extends ItemView {
     const card = root.createDiv('callout');
     card.setAttribute('data-callout', 'info');
     const head = card.createDiv('callout-title');
-    head.createDiv('callout-icon').innerHTML = lucide('book-open', 16);
+    head.createDiv('callout-icon').replaceChildren(lucide('book-open', 16));
     head.createDiv({ cls: 'callout-title-inner', text: 'Sign in to Vinkius to open the knowledge library.' });
   }
 
   private renderHeader(root: HTMLElement): void {
     const head = root.createDiv('vink-kb-head');
     const title = head.createDiv('vink-kb-title');
-    title.innerHTML = lucide('book-open', 18);
+    title.replaceChildren(lucide('book-open', 18));
     title.createSpan({ text: 'Knowledge library' });
     if (this.usage !== null) head.createDiv('vink-kb-plan').setText(this.usage.planLabel);
   }
@@ -250,7 +250,7 @@ export class KnowledgePanelView extends ItemView {
   private renderControls(root: HTMLElement): void {
     const controls = root.createDiv('vink-kb-controls');
     const box = controls.createDiv('vink-kb-search');
-    box.createDiv().innerHTML = lucide('search', 16);
+    box.createDiv().replaceChildren(lucide('search', 16));
     const input = box.createEl('input', {
       attr: { type: 'search', placeholder: 'Search the library', 'aria-label': 'Search the knowledge library' },
     });
@@ -268,7 +268,7 @@ export class KnowledgePanelView extends ItemView {
     // The sync-now button: a spinner while the pass runs, the refresh glyph otherwise.
     const sync = controls.createDiv('clickable-icon vink-kb-sync');
     const syncing = this.ctx.knowledgeSync.getStatus().syncing;
-    sync.innerHTML = lucide(syncing && hasLucide('loader-circle') ? 'loader-circle' : 'refresh-cw', 16);
+    sync.replaceChildren(lucide(syncing && hasLucide('loader-circle') ? 'loader-circle' : 'refresh-cw', 16));
     sync.setAttribute('aria-label', 'Sync the vault now');
     sync.addEventListener('click', () => void this.syncNow());
   }
@@ -288,13 +288,13 @@ export class KnowledgePanelView extends ItemView {
     }
     if (state === 'error') {
       const row = list.createDiv('vink-kb-state vink-kb-error');
-      row.createDiv().innerHTML = lucide('circle-slash', 16);
+      row.createDiv().replaceChildren(lucide('circle-slash', 16));
       row.createSpan({ text: 'The library could not be loaded. Check your connection.' });
       return;
     }
     if (state === 'empty') {
       const row = list.createDiv('vink-kb-state');
-      row.createDiv().innerHTML = lucide('folder', 16);
+      row.createDiv().replaceChildren(lucide('folder', 16));
       row.createSpan({ text: 'The library is empty. Enable the sync in Settings to index the vault.' });
       return;
     }
@@ -311,7 +311,7 @@ export class KnowledgePanelView extends ItemView {
     const row = list.createDiv('vink-kb-state');
     row.setAttribute('role', 'status');
     row.setAttribute('aria-busy', 'true');
-    row.createDiv('vink-kb-spin').innerHTML = lucide('loader-circle', 16);
+    row.createDiv('vink-kb-spin').replaceChildren(lucide('loader-circle', 16));
     row.createSpan({ text: label });
   }
 
@@ -337,23 +337,23 @@ export class KnowledgePanelView extends ItemView {
     const actions = row.createDiv('vink-kb-actions');
     if (status === 'failed') {
       const retry = actions.createDiv('clickable-icon');
-      retry.innerHTML = lucide('loader-circle', 16);
+      retry.replaceChildren(lucide('loader-circle', 16));
       retry.setAttribute('aria-label', `Retry ${doc.filename}`);
       retry.addEventListener('click', () => void this.retry(doc));
     }
     const preview = actions.createDiv('clickable-icon');
-    preview.innerHTML = lucide('book-open', 16);
+    preview.replaceChildren(lucide('book-open', 16));
     preview.setAttribute('aria-label', `Preview ${doc.filename}`);
     preview.addEventListener('click', () => void this.toggleDetail(doc));
     const trash = actions.createDiv('clickable-icon');
-    trash.innerHTML = lucide('trash', 16);
+    trash.replaceChildren(lucide('trash', 16));
     trash.setAttribute('aria-label', `Remove ${doc.filename}`);
     trash.addEventListener('click', () => void this.removeDoc(doc));
 
     if (this.openDocId === doc.id) {
       const detail = row.createDiv('vink-kb-detail');
       if (this.detailText === null) {
-        detail.createDiv('vink-kb-spin').innerHTML = lucide('loader-circle', 16);
+        detail.createDiv('vink-kb-spin').replaceChildren(lucide('loader-circle', 16));
       } else {
         detail.createDiv('markdown-rendered').setText(this.detailText);
       }

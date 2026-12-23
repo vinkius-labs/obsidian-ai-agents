@@ -112,7 +112,7 @@ export function drawTable(host: HTMLElement, block: TableBlock, ctx: DomainConte
         if (block.rows.length >= FILTER_MIN_ROWS) {
           const label = band.createEl('label', { cls: 'a2ui-filter' });
           const glyph = label.createSpan({ cls: 'a2ui-filter-icon' });
-          glyph.innerHTML = lucide('search', 14, 1.8);
+          glyph.replaceChildren(lucide('search', 14, 1.8));
           const input = label.createEl('input', {
             attr: { type: 'search', placeholder: 'Filter rows', 'aria-label': 'Filter rows' },
             cls: 'a2ui-table-filter',
@@ -154,7 +154,7 @@ export function drawTable(host: HTMLElement, block: TableBlock, ctx: DomainConte
         });
         button.createSpan({ text: humanize(column) });
         const glyph = button.createSpan({ cls: 'a2ui-sort-icon' });
-        glyph.innerHTML = lucide(order === 'asc' ? 'arrow-up' : order === 'desc' ? 'arrow-down' : 'chevrons-up-down', 12, 2);
+        glyph.replaceChildren(lucide(order === 'asc' ? 'arrow-up' : order === 'desc' ? 'arrow-down' : 'chevrons-up-down', 12, 2));
         button.addEventListener('click', () => {
           const first = align[index] === 'right' ? 'desc' : 'asc';
           if (state.sort === null || state.sort.column !== index) state.sort = { column: index, order: first };
@@ -175,7 +175,7 @@ export function drawTable(host: HTMLElement, block: TableBlock, ctx: DomainConte
         const rail = tr.createEl('td', { cls: 'a2ui-table-rail' });
         if (clickable) {
           const affordance = rail.createSpan({ cls: 'a2ui-row-affordance' });
-          affordance.innerHTML = lucide(rowHref(row) !== undefined ? 'arrow-up-right' : 'message-square-text', 14, 2);
+          affordance.replaceChildren(lucide(rowHref(row) !== undefined ? 'arrow-up-right' : 'message-square-text', 14, 2));
         }
         if (clickable) {
           /* Gold keyboard affordance: table-renderer.tsx:321/324 gives the
@@ -204,7 +204,7 @@ export function drawTable(host: HTMLElement, block: TableBlock, ctx: DomainConte
       });
       toggle.createSpan({ text: state.expanded ? 'Show less' : `Show all ${count} rows` });
       const chevron = toggle.createSpan({ cls: 'a2ui-expand-icon' });
-      chevron.innerHTML = lucide('chevron-down', 14, 2);
+      chevron.replaceChildren(lucide('chevron-down', 14, 2));
       toggle.addEventListener('click', () => {
         state.expanded = !state.expanded;
         render();
@@ -268,7 +268,7 @@ function drawCell(td: HTMLElement, cell: PanelCell | undefined, ctx: DomainConte
  * own rows, single source of truth, degrading to nothing when the spec
  * references nothing numeric (mirrors the cloud's law).
  */
-function tableChartPayload(block: TableBlock): import('../canonical').CanonicalChartPayload | null {
+function tableChartPayload(block: TableBlock): CanonicalChartPayload | null {
   const spec = block.chart;
   if (spec === undefined) return null;
   const columns = block.columns;
@@ -288,5 +288,5 @@ function tableChartPayload(block: TableBlock): import('../canonical').CanonicalC
     values: block.rows.map((row) => numericValue(row[index])),
   }));
   const categories = block.rows.map((row) => cellText(row[xIndex]));
-  return { kind: spec.kind ?? 'bar', categories, series } as CanonicalChartPayload;
+  return { kind: spec.kind ?? 'bar', categories, series };
 }

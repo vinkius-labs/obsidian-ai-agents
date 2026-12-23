@@ -27,7 +27,7 @@ function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
     }, ms);
     promise.then(
       (value) => { clearTimeout(timer); resolve(value); },
-      (error) => { clearTimeout(timer); reject(error); },
+      (error: unknown) => { clearTimeout(timer); reject(error instanceof Error ? error : new Error(String(error))); },
     );
   });
 }
@@ -62,7 +62,8 @@ function numberOrNull(value: unknown): number | null {
 /** The first Nominatim result as coordinates, or null (out of range, no row). */
 function firstResult(body: unknown): MapPoint | null {
   if (!Array.isArray(body) || body.length === 0) return null;
-  const first = body[0];
+  const rows: unknown[] = body;
+  const first = rows[0];
   if (first === null || typeof first !== 'object') return null;
   const row = first as { lat?: unknown; lon?: unknown };
   const lat = numberOrNull(row.lat);

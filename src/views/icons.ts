@@ -76,11 +76,21 @@ export function hasLucide(name: string): boolean {
   return Object.hasOwn(PATHS, name);
 }
 
-export function lucide(name: string, size = 16, strokeWidth = 2, fill = 'none'): string {
+/** The icon as a live SVG node. The paths come from the fixed PATHS table
+ *  above (never from user input), and only the size numbers vary, so the
+ *  markup is trusted: DOMParser turns it into a document the live document
+ *  can import node-for-node. Building the element here keeps every caller
+ *  out of innerHTML. */
+export function lucide(name: string, size = 16, strokeWidth = 2, fill = 'none'): SVGElement {
   const inner = PATHS[name] ?? '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  const markup =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24"` +
+    ` fill="${fill}" stroke="currentColor" stroke-width="${strokeWidth}"` +
+    ` stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+  return document.importNode(parsed.documentElement, true) as unknown as SVGElement;
 }
 
 export function setLucide(el: HTMLElement, name: string, size = 16): void {
-  el.innerHTML = lucide(name, size);
+  el.replaceChildren(lucide(name, size));
 }

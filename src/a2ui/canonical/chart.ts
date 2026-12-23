@@ -154,7 +154,8 @@ function datum(item: unknown, depth = 0): ChartDatum | null {
 function data(raw: unknown): ChartDatum[] | null {
   if (!Array.isArray(raw) || raw.length === 0) return null;
   const entries = raw.slice(0, MAX_ITEMS).map((item) => datum(item));
-  return entries.every((entry) => entry !== null) ? entries as ChartDatum[] : null;
+  const kept = entries.filter((entry): entry is ChartDatum => entry !== null);
+  return kept.length === entries.length ? kept : null;
 }
 
 function seriesList(raw: unknown): ChartSeries[] | null {

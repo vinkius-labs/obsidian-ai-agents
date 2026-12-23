@@ -1,3 +1,4 @@
+import { requireApiVersion } from 'obsidian';
 import type { App } from 'obsidian';
 import type { AuthState } from './auth';
 
@@ -52,7 +53,7 @@ export class SecretStorage {
         this.remove(this.id);
         return;
       }
-      this.app.secretStorage.setSecret(this.id, JSON.stringify(state));
+      if (requireApiVersion('1.11.4')) this.app.secretStorage.setSecret(this.id, JSON.stringify(state));
     } catch (error) {
       this.log('secret write failed', errorMessage(error));
     }
@@ -64,7 +65,7 @@ export class SecretStorage {
   load(): AuthState | null {
     if (!this.available) return null;
     try {
-      const raw = this.app.secretStorage.getSecret(this.id);
+      const raw = requireApiVersion('1.11.4') ? this.app.secretStorage.getSecret(this.id) : null;
       if (raw === null || raw === EMPTY_VALUE) return null;
       const state = JSON.parse(raw) as unknown;
       if (!isAuthState(state)) {
@@ -91,11 +92,13 @@ export class SecretStorage {
    *  this adopt is the one that receives it. */
   private adoptLegacy(): void {
     try {
-      const legacy = this.app.secretStorage.getSecret(LEGACY_ID);
-      if (legacy === null || legacy === EMPTY_VALUE) return;
-      const current = this.app.secretStorage.getSecret(this.id);
-      if (current === null || current === EMPTY_VALUE) this.app.secretStorage.setSecret(this.id, legacy);
-      this.remove(LEGACY_ID);
+      if (requireApiVersion('1.11.4')) {
+        const legacy = this.app.secretStorage.getSecret(LEGACY_ID);
+        if (legacy === null || legacy === EMPTY_VALUE) return;
+        const current = this.app.secretStorage.getSecret(this.id);
+        if (current === null || current === EMPTY_VALUE) this.app.secretStorage.setSecret(this.id, legacy);
+        this.remove(LEGACY_ID);
+      }
     } catch (error) {
       this.log('legacy secret adopt failed', errorMessage(error));
     }
@@ -103,9 +106,11 @@ export class SecretStorage {
 
   private remove(id: string): void {
     try {
-      const store = this.app.secretStorage as DeletableSecretStore;
-      if (typeof store.deleteSecret === 'function') store.deleteSecret(id);
-      else this.app.secretStorage.setSecret(id, EMPTY_VALUE);
+      if (requireApiVersion('1.11.4')) {
+        const store = this.app.secretStorage as DeletableSecretStore;
+        if (typeof store.deleteSecret === 'function') store.deleteSecret(id);
+        else this.app.secretStorage.setSecret(id, EMPTY_VALUE);
+      }
     } catch (error) {
       this.log('secret remove failed', errorMessage(error));
     }
@@ -115,14 +120,17 @@ export class SecretStorage {
    *  exists, seals and opens, and cleans up after itself. */
   private probe(): boolean {
     try {
-      const store = this.app.secretStorage;
-      if (store === undefined || typeof store.setSecret !== 'function' || typeof store.getSecret !== 'function') {
-        return false;
+      if (requireApiVersion('1.11.4')) {
+        const store = this.app.secretStorage;
+        if (store === undefined || typeof store.setSecret !== 'function' || typeof store.getSecret !== 'function') {
+          return false;
+        }
+        store.setSecret(PROBE_ID, '1');
+        const ok = store.getSecret(PROBE_ID) === '1';
+        this.remove(PROBE_ID);
+        return ok;
       }
-      store.setSecret(PROBE_ID, '1');
-      const ok = store.getSecret(PROBE_ID) === '1';
-      this.remove(PROBE_ID);
-      return ok;
+      return false;
     } catch (error) {
       this.log('keychain probe failed', errorMessage(error));
       return false;

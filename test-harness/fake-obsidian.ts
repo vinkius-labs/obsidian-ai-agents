@@ -34,3 +34,9 @@ export class Setting {}
 export class Notice {}
 export class App {}
 export class SuggestModal<T> {}
+
+/** Modern host: every capability the plugin gates on is present. A fake that
+ *  claims otherwise would silently test the degraded path. */
+export function requireApiVersion(_minVersion: string): boolean {
+  return true;
+}

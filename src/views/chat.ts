@@ -255,7 +255,7 @@ export class ChatView extends ItemView {
       cls: 'vink-scroll-bottom',
       attr: { type: 'button', 'aria-label': SCROLL_TO_BOTTOM_LABEL },
     });
-    scrollBtn.innerHTML = lucide('arrow-down', 14, 1.8);
+    scrollBtn.replaceChildren(lucide('arrow-down', 14, 1.8));
     scrollBtn.addEventListener('click', () => {
       this.scrollToBottom(true);
       // The click re-arms the follow through the sticky check of the next
@@ -453,7 +453,9 @@ export class ChatView extends ItemView {
   private growTextarea(): void {
     const input = this.composerInput;
     if (input === null) return;
-    input.style.height = 'auto';
+    // Back to the intrinsic height so scrollHeight measures the content, then
+    // the computed size lands inline.
+    input.style.removeProperty('height');
     input.style.height = `${Math.min(input.scrollHeight, 192)}px`;
   }
 
@@ -1237,7 +1239,7 @@ export class ChatView extends ItemView {
   private setChipChevron(chip: HTMLButtonElement | null, open: boolean): void {
     const chevron = chip?.querySelector<HTMLElement>('.vink-chip-chevron');
     if (chevron === null || chevron === undefined) return;
-    chevron.innerHTML = lucide(open ? 'chevron-up' : 'chevron-down', 12, 1.8);
+    chevron.replaceChildren(lucide(open ? 'chevron-up' : 'chevron-down', 12, 1.8));
   }
 
   /** The model rows, built from the store's current snapshot. */
@@ -2383,12 +2385,12 @@ function textButton(
     cls: classes,
     attr: { type: 'button', 'aria-label': opts.label ?? text },
   });
-  if (opts.icon !== undefined) el.insertAdjacentHTML('beforeend', lucide(opts.icon, 14, 1.7));
+  if (opts.icon !== undefined) el.append(lucide(opts.icon, 14, 1.7));
   el.createSpan({ cls: 'vink-button-label', text });
   if (opts.badge === true) el.createSpan({ cls: 'vink-count-badge', attr: { hidden: '' } });
   if (opts.chevron === true) {
     const chevron = el.createSpan({ cls: 'vink-chip-chevron' });
-    chevron.innerHTML = lucide('chevron-down', 12, 1.8);
+    chevron.replaceChildren(lucide('chevron-down', 12, 1.8));
   }
   if (opts.onClick !== undefined) el.addEventListener('click', opts.onClick);
   return el;
@@ -2586,7 +2588,7 @@ class SuggestionPanel {
     if (opts.footer !== undefined) {
       if (opts.footer.icon !== undefined) {
         const name = opts.footer.icon.replace(/^lucide-/, '');
-        if (hasLucide(name)) this.footerButton.innerHTML = lucide(name, 14, 1.7);
+        if (hasLucide(name)) this.footerButton.replaceChildren(lucide(name, 14, 1.7));
         else icon(this.footerButton, opts.footer.icon);
       }
       this.footerButton.createSpan({ cls: 'vink-button-label', text: opts.footer.label });
@@ -2624,13 +2626,9 @@ class SuggestionPanel {
     const rect = anchor.getBoundingClientRect();
     const aboveRect = (opts.topFrom ?? anchor).getBoundingClientRect();
     this.el.style.bottom = `${hostRect.bottom - aboveRect.top + 8}px`;
-    if (opts.align === 'end') {
-      this.el.style.left = 'auto';
-      this.el.style.right = `${hostRect.right - rect.right}px`;
-    } else {
-      this.el.style.left = `${rect.left - hostRect.left}px`;
-      this.el.style.right = 'auto';
-    }
+    const end = opts.align === 'end';
+    this.el.style.left = end ? 'auto' : `${rect.left - hostRect.left}px`;
+    this.el.style.right = end ? `${hostRect.right - rect.right}px` : 'auto';
     this.el.style.width = opts.widthFrom === undefined ? '' : `${opts.widthFrom.getBoundingClientRect().width}px`;
   }
 
@@ -2739,7 +2737,7 @@ class SuggestionPanel {
     if (this.opts?.loading === true) {
       const box = this.listEl.createDiv('suggestion-loading');
       const spin = box.createSpan('vink-spin');
-      spin.innerHTML = lucide('loader-circle', 16, 1.7);
+      spin.replaceChildren(lucide('loader-circle', 16, 1.7));
       return;
     }
     if (this.items.length === 0) {
@@ -2752,7 +2750,7 @@ class SuggestionPanel {
         const name = icon.replace(/^lucide-/, '');
         if (hasLucide(name)) {
           const box = empty.createSpan('suggestion-empty-icon');
-          box.innerHTML = lucide(name, 16, 1.7);
+          box.replaceChildren(lucide(name, 16, 1.7));
         }
       }
       empty.createDiv({ text });
@@ -2785,7 +2783,7 @@ class SuggestionPanel {
       if (item.note !== undefined) content.createDiv({ cls: 'suggestion-note', text: item.note });
       if (item.checked === true) {
         const flair = row.createSpan('suggestion-flair');
-        flair.innerHTML = lucide('check', 14, 2);
+        flair.replaceChildren(lucide('check', 14, 2));
         if (item.trailingText !== undefined) flair.createSpan({ text: item.trailingText });
       }
       row.addEventListener('mousemove', () => this.selectIndex(at, false));

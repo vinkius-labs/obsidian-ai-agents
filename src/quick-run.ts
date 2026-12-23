@@ -192,7 +192,7 @@ export function startQuickRun(deps: QuickRunDeps, options: QuickRunOptions): Qui
     }
   };
 
-  start();
+  void start();
 
   return {
     onContent: (callback) => {

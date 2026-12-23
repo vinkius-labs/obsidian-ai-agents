@@ -40,3 +40,6 @@ data.json
 .DS_Store
 .tmp/
 tmp/
+
+# Lint/audit scratch (snapshots, probes): internal, never commit
+.tmp-lint/

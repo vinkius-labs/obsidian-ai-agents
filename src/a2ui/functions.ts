@@ -78,7 +78,7 @@ function readParts(cursor: unknown, parts: readonly string[]): unknown {
     if (typeof part === 'string' && /^\d+$/.test(part)) return readParts(cursor[Number(part)], rest)
     return cursor.flatMap((entry) => {
       const value = readParts(entry, parts)
-      return value === undefined ? [] : Array.isArray(value) ? value : [value]
+      return value === undefined ? [] : Array.isArray(value) ? (value as unknown[]) : [value]
     })
   }
   if (isRecord(cursor) && typeof part === 'string' && Object.hasOwn(cursor, part)) return readParts(cursor[part], rest)
@@ -104,10 +104,25 @@ export function numeric(input: unknown): number {
   return Number(normalized)
 }
 
+type Primitive = string | number | bigint | boolean | symbol
+
+function isPrimitive(value: unknown): value is Primitive {
+  const t = typeof value
+  return t === 'string' || t === 'number' || t === 'bigint' || t === 'boolean' || t === 'symbol'
+}
+
+/** The text of a primitive. Anything else serializes through JSON, so
+ *  String() never sees an object and the '[object Object]' path stays
+ *  unreachable. */
+function textOf(value: unknown): string {
+  if (isPrimitive(value)) return String(value)
+  return JSON.stringify(value) ?? ''
+}
+
 /** Case- and accent-insensitive text for matching. */
 function folded(input: unknown): string {
   if (input === undefined || input === null) return ''
-  const text = typeof input === 'string' ? input : typeof input === 'object' ? JSON.stringify(input) : String(input)
+  const text = typeof input === 'string' ? input : typeof input === 'object' ? JSON.stringify(input) : textOf(input)
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 }
 
@@ -117,7 +132,7 @@ function sameValue(left: unknown, right: unknown): boolean {
     const b = numeric(right)
     if (Number.isFinite(a) && Number.isFinite(b)) return a === b
   }
-  if (typeof left === 'boolean' || typeof right === 'boolean') return String(left) === String(right)
+  if (typeof left === 'boolean' || typeof right === 'boolean') return textOf(left) === textOf(right)
   return folded(left) === folded(right)
 }
 
@@ -128,8 +143,8 @@ function compareValues(left: unknown, right: unknown): number {
   if (missingLeft || missingRight) return missingLeft === missingRight ? 0 : missingLeft ? 1 : -1
   const a = numeric(left)
   const b = numeric(right)
-  const bothNumbers = (typeof left === 'number' || /^[\s$€£¥R+-]*[\d.,]+\s*%?$/.test(String(left)))
-    && (typeof right === 'number' || /^[\s$€£¥R+-]*[\d.,]+\s*%?$/.test(String(right)))
+  const bothNumbers = (typeof left === 'number' || /^[\s$€£¥R+-]*[\d.,]+\s*%?$/.test(textOf(left)))
+    && (typeof right === 'number' || /^[\s$€£¥R+-]*[\d.,]+\s*%?$/.test(textOf(right)))
   if (bothNumbers && Number.isFinite(a) && Number.isFinite(b)) return a - b
   const timeLeft = typeof left === 'string' && /^\d{4}-\d{2}/.test(left) ? Date.parse(left) : Number.NaN
   const timeRight = typeof right === 'string' && /^\d{4}-\d{2}/.test(right) ? Date.parse(right) : Number.NaN
@@ -162,7 +177,8 @@ function matches(actual: unknown, op: Op, expected: unknown): boolean {
     case 'between': {
       // A between needs its two bounds: a scalar expected reads as no filter, never as "matches all".
       if (!Array.isArray(expected)) return false
-      const [low, high] = expected
+      const low: unknown = expected[0]
+      const high: unknown = expected[1]
       return (isCleared(low) || compareValues(actual, low) >= 0) && (isCleared(high) || compareValues(actual, high) <= 0)
     }
   }
@@ -392,7 +408,7 @@ export function calc(left: unknown, op: unknown, right: unknown = 0): number {
 
 export function join(list: unknown, separator: unknown = ', '): string {
   const glue = typeof separator === 'string' ? separator.slice(0, 8) : ', '
-  return asList(list).filter((entry) => !isCleared(entry)).map((entry) => (typeof entry === 'object' ? JSON.stringify(entry) : String(entry))).join(glue)
+  return asList(list).filter((entry) => !isCleared(entry)).map((entry) => (typeof entry === 'object' ? JSON.stringify(entry) : textOf(entry))).join(glue)
 }
 
 /**

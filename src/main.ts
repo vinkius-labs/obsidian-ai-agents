@@ -1,4 +1,4 @@
-import { MarkdownRenderChild, MarkdownView, Plugin, Notice, addIcon, TFile, TFolder } from 'obsidian';
+import { MarkdownRenderChild, MarkdownView, Plugin, Notice, addIcon, requireApiVersion, TFile, TFolder } from 'obsidian';
 import type { App, PluginManifest, TAbstractFile, WorkspaceLeaf } from 'obsidian';
 import { AttachFileModal, readFileAsAttachment, folderManifestAttachment, selectionAttachment, vaultFileRoute, attachmentsCeilingMessage, MAX_ATTACHMENTS_PER_MESSAGE } from './attachments';
 import { AuthManager, type AuthState } from './auth';
@@ -14,7 +14,6 @@ import { openQuickAsk } from './views/quick-ask';
 import type { QuickRunDeps } from './quick-run';
 import { renderA2ui, type SurfaceActions } from './a2ui/render';
 import { resolvePlace, routeGeometry } from './a2ui/services';
-import { A2UI_STYLES } from './a2ui/styles';
 import { openExternal } from './external';
 import { LoginModal } from './views/login';
 import { SessionsView, SIDEBAR_VIEW_TYPE } from './views/sidebar';
@@ -229,27 +228,8 @@ export default class VinkiusPlugin extends Plugin {
     });
 
     this.registerCommands();
-    this.loadA2uiStyles();
 
     void this.bootstrap();
-  }
-
-  /* Injects one <style> element per A2UI stylesheet, in order, before the
-   * user-snippet style element (same anchor Plugin.loadCSS uses), so
-   * snippet CSS can still override A2UI. The strings ride inside main.js:
-   * src/a2ui/styles.ts imports the plugin-root a2ui-*.css files through
-   * esbuild's text loader, so they need no files on disk and cannot fail
-   * to load. Detach on unload via Component.register. */
-  private loadA2uiStyles(): void {
-    const anchor = (this.app as unknown as { customCss?: { styleEl?: Node } }).customCss?.styleEl;
-    for (const css of A2UI_STYLES) {
-      const style = document.createElement('style');
-      style.type = 'text/css';
-      style.textContent = css;
-      if (anchor instanceof Node && anchor.parentNode === document.head) document.head.insertBefore(style, anchor);
-      else document.head.append(style);
-      this.register(() => style.remove());
-    }
   }
 
   private surface(): SurfaceContext {
@@ -337,7 +317,7 @@ export default class VinkiusPlugin extends Plugin {
       name: 'Open sessions',
       callback: () => {
         const workspace = this.app.workspace;
-        if (typeof workspace.ensureSideLeaf === 'function') {
+        if (requireApiVersion('1.7.2')) {
           void workspace.ensureSideLeaf(SIDEBAR_VIEW_TYPE, 'left', { active: true, reveal: true });
           return;
         }
@@ -375,7 +355,7 @@ export default class VinkiusPlugin extends Plugin {
    *  same rail, so the panel replaces it only when it is the live view there. */
   private async openKnowledgeView(): Promise<void> {
     const workspace = this.app.workspace;
-    if (typeof workspace.ensureSideLeaf === 'function') {
+    if (requireApiVersion('1.7.2')) {
       await workspace.ensureSideLeaf(KNOWLEDGE_VIEW_TYPE, 'left', { active: true, reveal: true });
       return;
     }
@@ -413,7 +393,7 @@ export default class VinkiusPlugin extends Plugin {
     for (const id of [...this.registeredCommands.keys()]) {
       if (desired.has(id)) continue;
       this.registeredCommands.delete(id);
-      this.removeCommand(id);
+      if (requireApiVersion('1.7.2')) this.removeCommand(id);
     }
     for (const [id, command] of desired) {
       if (this.registeredCommands.has(id)) continue;
@@ -649,7 +629,9 @@ export default class VinkiusPlugin extends Plugin {
     // map persists; a sign-in back into the same org resumes where it left.
     this.knowledgeSync.setOrg(null);
     this.scratchChatId = null;
-    for (const id of this.registeredCommands.keys()) this.removeCommand(id);
+    if (requireApiVersion('1.7.2')) {
+      for (const id of this.registeredCommands.keys()) this.removeCommand(id);
+    }
     this.registeredCommands.clear();
     void this.saveState();
     void this.openChatView();
@@ -741,18 +723,18 @@ export default class VinkiusPlugin extends Plugin {
     const workspace = this.app.workspace;
     const live = workspace.getLeavesOfType(CHAT_VIEW_TYPE).find((leaf) => this.chatLeafIsLive(leaf));
     if (live !== undefined) {
-      await workspace.revealLeaf(live);
+      if (requireApiVersion('1.7.2')) await workspace.revealLeaf(live);
       return;
     }
     workspace.detachLeavesOfType(CHAT_VIEW_TYPE);
-    if (typeof workspace.ensureSideLeaf === 'function') {
+    if (requireApiVersion('1.7.2')) {
       await workspace.ensureSideLeaf(CHAT_VIEW_TYPE, 'right', { active: true, reveal: true });
       return;
     }
     const dock = workspace.getRightLeaf(false);
     if (dock !== null && dock !== undefined) {
       await dock.setViewState({ type: CHAT_VIEW_TYPE, active: true });
-      await workspace.revealLeaf(dock);
+      if (requireApiVersion('1.7.2')) await workspace.revealLeaf(dock);
       return;
     }
     new Notice('Open the right sidebar to host the Vinkius chat.');
@@ -775,7 +757,7 @@ export default class VinkiusPlugin extends Plugin {
     const leaf = this.app.workspace.getLeavesOfType(CHAT_VIEW_TYPE)
       .find((candidate) => candidate.view instanceof ChatView);
     if (leaf === undefined) return;
-    await this.app.workspace.revealLeaf(leaf);
+    if (requireApiVersion('1.7.2')) await this.app.workspace.revealLeaf(leaf);
     await (leaf.view as ChatView).sendPrompt(text);
   }
 }
@@ -802,18 +784,17 @@ function rendererOrigin(): string {
   }
 }
 
+/** The debug file rides the vault adapter, the same file API Obsidian uses
+ *  on desktop and mobile: no Node module crosses the bundle, and every
+ *  write lands inside the vault. The appends chain behind the directory
+ *  creation, so no line races the mkdir; a failing write stays silent
+ *  (the sink contract tolerates it). */
 function vaultDebugSink(app: App): DebugSink | null {
-  try {
-    const fs = require('fs');
-    const path = require('path');
-    const basePath = (app.vault.adapter as unknown as { basePath: string }).basePath;
-    const dir = path.join(basePath, 'Vinkius');
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, 'debug.log');
-    return (line: string) => {
-      fs.appendFileSync(file, `${line}\n`);
-    };
-  } catch {
-    return null;
-  }
+  const dir = 'Vinkius';
+  const file = `${dir}/debug.log`;
+  const adapter = app.vault.adapter;
+  let chain: Promise<void> = adapter.mkdir(dir).catch(() => {});
+  return (line: string) => {
+    chain = chain.then(() => adapter.append(file, `${line}\n`)).catch(() => {});
+  };
 }

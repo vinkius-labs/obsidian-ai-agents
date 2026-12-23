@@ -10,7 +10,7 @@ export class ByokValidationError extends Error {
 }
 
 export interface ByokProviderDraft {
-  kind: ByokProviderKind | string;
+  kind: ByokProviderKind | (string & {});
   name: string;
   baseUrl: string;
   apiFormat: string;

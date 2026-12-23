@@ -349,7 +349,7 @@ export class VinkiusClient {
           page: typeof envelope?.page === 'number' ? envelope.page : 1,
           per: typeof envelope?.per === 'number' ? envelope.per : 50,
         };
-      }) as Promise<KnowledgeListPage>;
+      });
   }
 
   knowledgeStatus(documentId: string): Promise<KnowledgeDocumentDetail> {
@@ -507,7 +507,7 @@ function parseModelsSnapshot(raw: unknown): ModelsSnapshot {
     id: asString(entry.model_id),
     name: asString(entry.name),
     enabled: entry.enabled === true,
-    source: (entry.source === 'discovered' ? 'discovered' : 'manual') as 'manual' | 'discovered',
+    source: asModelSource(entry.source),
     contextWindowTokens: nullableNumber(entry.context_window_tokens),
     inputCostPerMillion: nullableNumber(entry.input_cost_per_million),
     outputCostPerMillion: nullableNumber(entry.output_cost_per_million),
@@ -541,6 +541,11 @@ function asArray(value: unknown): Record<string, unknown>[] {
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : '';
+}
+
+/** The provenance flag a configured model record carries, narrowed to the host's vocabulary. */
+function asModelSource(value: unknown): 'manual' | 'discovered' {
+  return value === 'discovered' ? 'discovered' : 'manual';
 }
 
 function nullableString(value: unknown): string | null {

@@ -1,5 +1,5 @@
 import { MarkdownRenderer, setIcon, Component } from 'obsidian';
-import { capabilityActionDictionary, summarizeRepeatedSteps, type ActionStep } from '../actions';
+import { capabilityActionDictionary, summarizeRepeatedSteps } from '../actions';
 import {
   buildFlow,
   groupFlow,
@@ -492,7 +492,7 @@ function rowTitle(step: ProjectionStep, context: TraceContext): string {
 function bodyFor(row: HTMLElement, step: ProjectionStep): HTMLElement {
   const body = row.createDiv('vink-row-body');
   const live = step.status === 'active' || step.status === 'awaiting-confirmation';
-  const resolved = capabilityActionDictionary.resolve(step as ActionStep, live ? 'live' : 'past');
+  const resolved = capabilityActionDictionary.resolve(step, live ? 'live' : 'past');
   const text = resolved ?? step.title;
   body.createDiv({ cls: labelClass(step.status), text, attr: { title: text } });
   if (resolved === null) {
@@ -652,7 +652,7 @@ function startTapeScroll(tape: HTMLElement): void {
   const frame = (now: number): void => {
     const viewport = tape.parentElement;
     if (viewport === null || !document.body.contains(tape)) {
-      tape.style.transform = '';
+      tape.style.removeProperty('transform');
       tapeLoops.delete(tape);
       return;
     }
@@ -732,7 +732,7 @@ function drawClusterBlock(host: HTMLElement, segment: Extract<FlowSegment, { kin
   if (clock !== null) row.createDiv({ cls: 'vink-row-clock', text: clock, attr: { 'aria-hidden': 'true' } });
   const glyph = row.createDiv('vink-row-glyph');
   drawStatus(glyph, lastStep);
-  const shared = capabilityActionDictionary.resolve(lastStep as ActionStep, lastStep.status === 'active' || lastStep.status === 'awaiting-confirmation' ? 'live' : 'past');
+  const shared = capabilityActionDictionary.resolve(lastStep, lastStep.status === 'active' || lastStep.status === 'awaiting-confirmation' ? 'live' : 'past');
   const summary = lastStep.status === 'completed' ? summarizeRepeatedSteps(items.map((item) => item.step)) : null;
   const label = summary ?? shared ?? lastStep.title;
   row.createDiv({ cls: `${labelClass(lastStep.status)} vink-row-growable`, text: label, attr: { title: label } });
@@ -991,7 +991,7 @@ function drawSubagentLine(host: HTMLElement, view: SubagentView, context: TraceC
   const step = now.step;
   const actorName = step.connectorName;
   const line = host.createDiv('vink-sub-now');
-  const label = capabilityActionDictionary.resolve(step as ActionStep, now.live ? 'live' : 'past')
+  const label = capabilityActionDictionary.resolve(step, now.live ? 'live' : 'past')
     ?? (visibleConnectorName(actorName) !== undefined && actorName !== undefined ? `${actorName} · ${step.title}` : step.title);
   line.createDiv({ cls: now.live ? 'vink-sheen vink-sub-now-label' : 'vink-sub-now-label', text: sentenceCase(label), attr: { title: label } });
 }
@@ -1016,7 +1016,7 @@ function drawAgentRail(host: HTMLElement, steps: ProjectionStep[]): void {
       chip.setText(name.slice(0, 1).toUpperCase());
     }
     const running = step.status === 'active' || step.status === 'awaiting-confirmation';
-    const label = capabilityActionDictionary.resolve(step as ActionStep, running ? 'live' : 'past') ?? step.title;
+    const label = capabilityActionDictionary.resolve(step, running ? 'live' : 'past') ?? step.title;
     line.createDiv({ cls: running ? 'vink-rail-label vink-sheen' : 'vink-rail-label', text: sentenceCase(label) });
     if (step.status === 'completed') {
       const mark = line.createDiv('vink-rail-mark');
@@ -1081,7 +1081,7 @@ function openStepDetail(context: TraceContext, step: ProjectionStep): void {
     return;
   }
   const live = step.status === 'active' || step.status === 'awaiting-confirmation';
-  const title = capabilityActionDictionary.resolve(step as ActionStep, live ? 'live' : 'past') ?? step.title;
+  const title = capabilityActionDictionary.resolve(step, live ? 'live' : 'past') ?? step.title;
   openDetailPanel(context, title, stepStatusText(step.status), (body) => {
     const meta = body.createDiv('vink-detail-meta');
     const clock = stepClockLabel(step.startedAtMs);

@@ -14,3 +14,9 @@ export class Vault {}
 export function normalizePath(path: string): string {
   return path.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
 }
+
+/** Modern host: every capability the plugin gates on is present. A fake that
+ *  claims otherwise would silently test the degraded path. */
+export function requireApiVersion(_minVersion: string): boolean {
+  return true;
+}

@@ -161,7 +161,8 @@ function parseFilterValue(value: unknown): FilterValue | null {
   if (isScalar(value)) return { kind: 'equals', value };
   if (!Array.isArray(value)) return null;
   if (value.length === 2) {
-    const [low, high] = value;
+    const low: unknown = value[0];
+    const high: unknown = value[1];
     if (typeof low === 'number' && typeof high === 'number' && Number.isFinite(low) && Number.isFinite(high)) {
       return { kind: 'range', low: Math.min(low, high), high: Math.max(low, high) };
     }

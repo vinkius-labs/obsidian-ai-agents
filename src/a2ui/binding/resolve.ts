@@ -176,8 +176,8 @@ export function applyFilters(
 
 function compareValues(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  const sa = a === null || a === undefined ? '' : String(a);
-  const sb = b === null || b === undefined ? '' : String(b);
+  const sa = a === null || a === undefined ? '' : rawToString(a);
+  const sb = b === null || b === undefined ? '' : rawToString(b);
   return sa < sb ? -1 : sa > sb ? 1 : 0;
 }
 

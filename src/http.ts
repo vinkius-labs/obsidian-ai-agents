@@ -72,7 +72,7 @@ function withDeadline<T>(response: Promise<T>, deadlineMs: number = REQUEST_DEAD
       },
       (error) => {
         clearTimeout(timer);
-        reject(error);
+        reject(error instanceof Error ? error : new Error(String(error)));
       },
     );
   });
@@ -224,6 +224,8 @@ export async function sendRequest<T = unknown>(
     try {
       parsedBody = JSON.parse(response.text);
     } catch {
+      // a non-JSON error body reads as no detail.
+      parsedBody = null;
     }
     throw new ApiError(parseErrorBody(response.status, parsedBody));
   }

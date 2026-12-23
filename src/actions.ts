@@ -480,7 +480,7 @@ function renderPlan({ args, tense }: ActionContext): string {
 
 function renderCredentialsSetup({ args, tense }: ActionContext): string {
   const connector = isRecord(args.connector)
-    ? readString((args.connector as Record<string, unknown>).name) ?? readString((args.connector as Record<string, unknown>).slug)
+    ? readString(args.connector.name) ?? readString(args.connector.slug)
     : null;
   return tensed(tense,
     `Getting ${connectorOr(connector)} ready for you`,
@@ -985,12 +985,11 @@ function dedupeListed(values: unknown[][]): unknown[] {
   if (!joined.every((entry) => isRecord(entry))) return joined;
   const seen = new Set<string>();
   return joined.filter((entry) => {
-    const record = entry as Record<string, unknown>;
-    const key = readString(record.id)
-      ?? readString(record.filename)
-      ?? readString(record.slug)
-      ?? readString(record.url)
-      ?? JSON.stringify(record);
+    const key = readString(entry.id)
+      ?? readString(entry.filename)
+      ?? readString(entry.slug)
+      ?? readString(entry.url)
+      ?? JSON.stringify(entry);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -1048,7 +1047,7 @@ export function summarizeRepeatedSteps(steps: readonly ActionStep[]): string | n
   if (!steps.every((step) => step.kind === 'capability' && step.status === 'completed')) return null;
   const counts = steps.map(stepResultCount);
   const summed = counts.every((count) => count !== null)
-    ? counts.reduce<number>((sum, count) => sum + (count as number), 0)
+    ? counts.reduce<number>((sum, count) => sum + count, 0)
     : null;
   const total = summed !== null && summed > 0 ? summed : null;
   const merged = mergedStepOutput(steps);

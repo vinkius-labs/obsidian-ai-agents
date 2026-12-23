@@ -49,7 +49,7 @@ export function copyAction(host: HTMLElement, label: string, rows: () => readonl
 function paint(button: HTMLElement, icon: string, label: string): void {
   button.setText('');
   const glyph = button.createSpan({ cls: 'a2ui-toolbar-action-icon' });
-  glyph.innerHTML = lucide(icon, 14, 1.8);
+  glyph.replaceChildren(lucide(icon, 14, 1.8));
   button.createSpan({ text: label });
 }
 

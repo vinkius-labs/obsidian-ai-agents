@@ -26,7 +26,7 @@ export interface KnowledgeDocument {
   sizeBytes: number;
   ingestedAt: string | null;
   /** `ingesting` while the job runs; `ready` when indexed; `failed` with `error`. */
-  status: 'ingesting' | 'ready' | 'failed' | string;
+  status: 'ingesting' | 'ready' | 'failed' | (string & {});
   error: string | null;
   /** Docling (or the native reader) succeeded. */
   extractedAt: string | null;
@@ -37,12 +37,12 @@ export interface KnowledgeDocument {
   textReady: boolean;
   /** True when the stored original is text (editable in place); false for PDF/Office. */
   originalIsText: boolean;
-  scope: 'space' | 'session' | 'board_task' | string;
+  scope: 'space' | 'session' | 'board_task' | (string & {});
   chatId: string | null;
   boardTaskId?: string | null;
   /** The first lines of the document (attachPreviews), null before ingestion. */
   preview: string | null;
-  digestStatus: 'none' | 'generating' | 'ready' | 'failed' | string | null;
+  digestStatus: 'none' | 'generating' | 'ready' | 'failed' | (string & {}) | null;
   digestGeneratedAt: string | null;
   createdAt: string;
   updatedAt: string;

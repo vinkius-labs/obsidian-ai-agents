@@ -122,12 +122,12 @@ export class PublicLinkModal extends Modal {
       const link = linkRow.createEl('input', { cls: 'text-input', attr: { readonly: 'readonly' } });
       link.value = payload.url;
       const copy = linkRow.createEl('button', { attr: { type: 'button', 'aria-label': 'Copy link' } });
-      copy.innerHTML = lucide('copy', 14, 1.8);
+      copy.replaceChildren(lucide('copy', 14, 1.8));
       copy.addEventListener('click', () => {
         void navigator.clipboard.writeText(payload.url ?? '');
         copy.setText('Copied');
         window.setTimeout(() => {
-          copy.innerHTML = lucide('copy', 14, 1.8);
+          copy.replaceChildren(lucide('copy', 14, 1.8));
         }, 1500);
       });
     }

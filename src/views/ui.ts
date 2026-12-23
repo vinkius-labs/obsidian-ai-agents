@@ -122,11 +122,11 @@ export class SuggestionPanel {
       }
       const row = list.createEl('button', { cls: 'vink-panel-row', attr: { type: 'button' } });
       if (item.icon !== undefined) {
-        row.createSpan({ cls: 'vink-panel-icon' }).innerHTML = lucide(item.icon, 16, 1.8);
+        row.createSpan({ cls: 'vink-panel-icon' }).replaceChildren(lucide(item.icon, 16, 1.8));
       }
       row.createSpan({ cls: 'vink-panel-title', text: item.title });
       if (item.checked === true) {
-        row.createSpan({ cls: 'vink-panel-check' }).innerHTML = lucide('check', 14, 2);
+        row.createSpan({ cls: 'vink-panel-check' }).replaceChildren(lucide('check', 14, 2));
       }
       row.addEventListener('click', () => this.pick(at));
       row.addEventListener('mousemove', () => {
@@ -158,14 +158,15 @@ export class SuggestionPanel {
   private position(): void {
     if (this.popup === null || this.options === null) return;
     const anchor = this.options.anchors[0];
-    this.popup.style.display = 'block';
+    // The panel CSS carries display: none and position: fixed; the open
+    // state rides a class, the geometry rides inline.
+    this.popup.addClass('is-open');
     const rect = anchor === undefined ? this.host.getBoundingClientRect() : anchor.getBoundingClientRect();
     const height = this.popup.offsetHeight;
     const top = rect.bottom + height + 8 > window.innerHeight ? Math.max(8, rect.top - height - 8) : rect.bottom + 8;
     const right = Math.max(8, window.innerWidth - rect.right - 4);
-    this.popup.style.position = 'fixed';
+    this.popup.style.removeProperty('left');
     this.popup.style.top = `${top}px`;
-    this.popup.style.left = 'auto';
     this.popup.style.right = `${right}px`;
   }
 }
@@ -185,7 +186,7 @@ export function iconButton(
     cls: 'vink-icon-button clickable-icon',
     attr: { type: 'button', 'aria-label': label, title: label },
   });
-  button.innerHTML = lucide(name, 16, 1.8);
+  button.replaceChildren(lucide(name, 16, 1.8));
   button.addEventListener('click', onClick);
   return button;
 }
@@ -199,7 +200,7 @@ export function textButton(
     cls: 'vink-text-button',
     attr: { type: 'button', 'aria-label': options.label ?? text },
   });
-  if (options.icon !== undefined) button.createSpan({ cls: 'vink-text-button-icon' }).innerHTML = lucide(options.icon, 14, 1.8);
+  if (options.icon !== undefined) button.createSpan({ cls: 'vink-text-button-icon' }).replaceChildren(lucide(options.icon, 14, 1.8));
   button.createSpan({ cls: 'vink-button-label', text });
   if (options.onClick !== undefined) {
     button.addEventListener('click', (event) => options.onClick?.(event));
@@ -226,11 +227,11 @@ export function pill(
   options: { icon?: string; title?: string; onRemove?: () => void },
 ): HTMLElement {
   const el = host.createSpan({ cls: 'vink-pill', attr: options.title !== undefined ? { title: options.title } : undefined });
-  if (options.icon !== undefined) el.createSpan({ cls: 'vink-pill-icon' }).innerHTML = lucide(options.icon, 12, 1.8);
+  if (options.icon !== undefined) el.createSpan({ cls: 'vink-pill-icon' }).replaceChildren(lucide(options.icon, 12, 1.8));
   el.createSpan({ cls: 'vink-pill-label', text });
   if (options.onRemove !== undefined) {
     const remove = el.createEl('button', { cls: 'vink-pill-remove', attr: { type: 'button', 'aria-label': 'Remove' } });
-    remove.innerHTML = lucide('x', 12, 2);
+    remove.replaceChildren(lucide('x', 12, 2));
     remove.addEventListener('click', () => options.onRemove?.());
   }
   return el;

@@ -47,7 +47,7 @@ export class RefreshRunner {
   constructor(private readonly client: RefreshClient) {}
 
   /** The value a refresh call resolves to, without a network round when the arguments match. */
-  execute(source: string, requestedArgs: unknown, recorded?: RefreshResult | undefined): Promise<RefreshOutcome> {
+  execute(source: string, requestedArgs: unknown, recorded?: RefreshResult): Promise<RefreshOutcome> {
     const trimmed = source.trim();
     if (trimmed === '') return Promise.resolve({ code: 'source_required', error: 'A refresh needs a source id.' });
     const overrides = isRecord(requestedArgs) ? requestedArgs : {};

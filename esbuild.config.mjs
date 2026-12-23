@@ -37,10 +37,6 @@ const context = await esbuild.context({
 	logLevel: 'info',
 	sourcemap: prod ? false : 'inline',
 	treeShaking: true,
-	// The a2ui-*.css files inline into main.js as strings (src/a2ui/styles.ts):
-	// the official directory installer ships only main.js, manifest.json and
-	// styles.css, so the panel styles must ride inside the bundle.
-	loader: { '.css': 'text' },
 	outfile: 'main.js',
 	minify: prod,
 });

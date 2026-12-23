@@ -356,12 +356,12 @@ export class SurfaceRenderer {
    * its window and ignores clicks, tracked by the renderer so dispose ends it
    * with the surface (1600 ms, the shipped controller's law). */
   acknowledge(button: HTMLButtonElement): void {
-    const original = button.innerHTML;
+    const original = Array.from(button.childNodes);
     button.textContent = 'Sent';
     button.disabled = true;
     const timer = setTimeout(() => {
       this.timers.delete(timer);
-      button.innerHTML = original;
+      button.replaceChildren(...original);
       button.disabled = false;
     }, ACK_MS);
     this.timers.add(timer);
@@ -588,7 +588,7 @@ function drawIcon(cell: HTMLElement, _renderer: SurfaceRenderer, _component: A2u
   const name = textValue(props.name ?? props.icon);
   if (name === '') return;
   const box = cell.createSpan('a2ui-icon');
-  if (hasLucide(name)) box.innerHTML = lucide(name, numberProp(props.size) ?? 16);
+  if (hasLucide(name)) box.replaceChildren(lucide(name, numberProp(props.size) ?? 16));
   else box.setText(name);
 }
 
@@ -699,7 +699,7 @@ function drawActivityFeed(cell: HTMLElement, _renderer: SurfaceRenderer, _compon
  * URLs or image records ({url}, {src}, {image}), as a connector returns them
  * (gold mediaUrls, the web app atom-value module). */
 function mediaUrls(value: unknown): string[] {
-  const entries = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+  const entries: unknown[] = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
   return [...new Set(entries.flatMap((entry) => {
     const raw = isRecord(entry) ? entry.url ?? entry.src ?? entry.image : entry;
     const url = textValue(raw).trim();

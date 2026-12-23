@@ -1,4 +1,4 @@
-import { MarkdownView, TFile } from 'obsidian';
+import { MarkdownView, TFile, requireApiVersion } from 'obsidian';
 import type { App, Editor, WorkspaceLeaf } from 'obsidian';
 
 export const CAPTURE_PATH = 'Vinkius/Capture.md';
@@ -39,7 +39,7 @@ export async function insertIntoNote(app: App, target: NoteTarget, text: string)
   const cursor = target.editor.getCursor('to');
   const opensFence = fenceOpener.test(text);
   target.editor.replaceRange(opensFence && cursor.ch !== 0 ? `\n${text}` : text, cursor);
-  await app.workspace.revealLeaf(target.leaf);
+  if (requireApiVersion('1.7.2')) await app.workspace.revealLeaf(target.leaf);
   target.editor.focus();
 }
 

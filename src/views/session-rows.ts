@@ -86,7 +86,7 @@ function renderRow(host: HTMLElement, session: RowSession, index: number, deps: 
       cls: session.pinned ? 'vink-pin-btn vink-pin-lead clickable-icon is-pinned' : 'vink-pin-btn vink-pin-lead clickable-icon',
       attr: { type: 'button', 'aria-pressed': String(session.pinned), 'aria-label': session.pinned ? 'Unpin session' : 'Pin session' },
     });
-    pinBtn.innerHTML = lucide('pin', 14, 2);
+    pinBtn.replaceChildren(lucide('pin', 14, 2));
     pinBtn.addEventListener('click', (event) => {
       event.stopPropagation();
       deps.onTogglePin?.(session);
@@ -107,14 +107,14 @@ function renderRow(host: HTMLElement, session: RowSession, index: number, deps: 
   if (blinking) {
     title.setAttribute('aria-busy', 'true');
     const spinner = slot.createSpan('vink-loader');
-    spinner.innerHTML = lucide('loader-circle', 14, 2);
+    spinner.replaceChildren(lucide('loader-circle', 14, 2));
   } else {
     const time = slot.createSpan('vink-row-time');
     time.setText(formatRelativeTime(session.updatedAt, Date.now()));
   }
   if (deps.onMenu !== undefined && !blinking) {
     const menuBtn = slot.createEl('button', { cls: 'vink-row-menu clickable-icon', attr: { type: 'button', 'aria-label': 'Session actions' } });
-    menuBtn.innerHTML = lucide('ellipsis', 16, 1.8);
+    menuBtn.replaceChildren(lucide('ellipsis', 16, 1.8));
     menuBtn.addEventListener('click', (event) => {
       event.stopPropagation();
       deps.onMenu?.(event, session);

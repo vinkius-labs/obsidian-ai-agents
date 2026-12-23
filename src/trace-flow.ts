@@ -1,4 +1,4 @@
-import { capabilityActionDictionary, type ActionStep } from './actions';
+import { capabilityActionDictionary } from './actions';
 import type { ProjectionStep } from './projection';
 
 /**
@@ -53,7 +53,7 @@ function clusterKey(item: FlowItem): string | null {
   if (item.kind !== 'row') return null;
   const { step } = item;
   const tense = step.status === 'active' || step.status === 'awaiting-confirmation' ? 'live' : 'past';
-  const action = capabilityActionDictionary.resolve(step as ActionStep, tense) ?? step.title;
+  const action = capabilityActionDictionary.resolve(step, tense) ?? step.title;
   return `${step.status}|${step.connectorFaviconUrl ?? ''}|${action}`;
 }
 

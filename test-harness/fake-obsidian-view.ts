@@ -43,6 +43,8 @@ export class Modal {
 export class SuggestModal<T> {
   constructor(readonly app: App) {}
   open(): void {}
+  /** The real host picks the highlighted suggestion; the double just records the call. */
+  selectActiveSuggestion(_evt: MouseEvent): void {}
 }
 
 export class Setting {}
@@ -51,4 +53,10 @@ export class Plugin {}
 export class PluginSettingTab {}
 export function requestUrl(): never {
   throw new Error('requestUrl must not ride the view test');
+}
+
+/** Modern host: every capability the plugin gates on is present. A fake that
+ *  claims otherwise would silently test the degraded path. */
+export function requireApiVersion(_minVersion: string): boolean {
+  return true;
 }

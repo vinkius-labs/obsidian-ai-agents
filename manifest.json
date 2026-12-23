@@ -1,9 +1,9 @@
 {
 	"id": "vinkius",
 	"name": "Vinkius",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"minAppVersion": "1.4.0",
-	"description": "Run Vinkius agents inside Obsidian. Open sessions with your agents, manage spaces, and watch live runs land in your vault.",
+	"description": "Run Vinkius agents inside your vault. Open sessions, manage spaces, and watch live runs land in markdown you own.",
 	"author": "Vinkius",
 	"authorUrl": "https://obsidian.vinkius.com",
 	"isDesktopOnly": false

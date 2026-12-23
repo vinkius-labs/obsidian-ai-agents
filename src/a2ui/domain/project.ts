@@ -80,11 +80,12 @@ function recordRowsAsCells(record: Record<string, unknown>, locale: string): Rec
   const rows = record.rows;
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   if (!Array.isArray(rows) || !rows.some((row) => row !== null && typeof row === 'object')) return record;
+  const list: unknown[] = rows;
   const declared = Array.isArray(record.columns) ? record.columns : [];
-  const first = rows.find((row) => row !== null && typeof row === 'object') ?? {};
+  const first = list.find((row) => row !== null && typeof row === 'object') ?? {};
   const columns = declared.length > 0
     ? declared
-    : Object.keys(first as Record<string, unknown>)
+    : Object.keys(first)
       .filter((key) => {
         const value = (first as Record<string, unknown>)[key];
         return value === null || typeof value !== 'object';
@@ -114,7 +115,7 @@ function recordRowsAsCells(record: Record<string, unknown>, locale: string): Rec
     // law (materializeRow: case-insensitive match, then key order), so the
     // projection never duplicates it (evidence 2026-12-22: the second law
     // here was a workaround, DRY-broken, and weaker than D7).
-    rows: rows.map((row) => {
+    rows: list.map((row) => {
       if (row === null || typeof row !== 'object') return row;
       const cells = specs.map((spec) => cellOf(row as Record<string, unknown>, spec));
       return cells.every((cell) => cell === '') ? row : cells;
@@ -124,21 +125,32 @@ function recordRowsAsCells(record: Record<string, unknown>, locale: string): Rec
 
 /** Gallery images computed by pluck(...) are bare URLs; the canonical gallery takes image records. */
 function urlsAsImages(record: Record<string, unknown>): Record<string, unknown> {
-  if (!Array.isArray(record.images)) return record;
-  return { ...record, images: record.images.map((image) => (typeof image === 'string' ? { url: image } : image)) };
+  const images = record.images;
+  if (!Array.isArray(images)) return record;
+  const list: unknown[] = images;
+  return { ...record, images: list.map((image) => (typeof image === 'string' ? { url: image } : image)) };
 }
 
 /** A computed stat value (total(...)) is a number: it reads in the reader's locale. */
 function localizedStats(record: Record<string, unknown>, locale: string): Record<string, unknown> {
   const key = Array.isArray(record.stats) ? 'stats' : Array.isArray(record.items) ? 'items' : '';
   if (key === '') return record;
+  const source: unknown[] = Array.isArray(record[key]) ? record[key] as unknown[] : [];
   const format = (value: number): string => new Intl.NumberFormat(locale, { maximumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value);
   return {
     ...record,
-    [key]: (record[key] as unknown[]).map((stat) => (stat !== null && typeof stat === 'object' && typeof (stat as Record<string, unknown>).value === 'number' && Number.isFinite((stat as Record<string, unknown>).value as number)
-      ? { ...(stat as Record<string, unknown>), value: format((stat as Record<string, unknown>).value as number) }
-      : stat)),
+    [key]: source.map((stat) => {
+      const item = isRecord(stat) ? stat : null;
+      const value = item === null ? undefined : item.value;
+      if (typeof value === 'number' && Number.isFinite(value)) return { ...item, value: format(value) };
+      return stat;
+    }),
   };
+}
+
+/** A plain, non-array object: the shape `record[key]` reads are. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** The record in the shapes the canonicalizers read, once the binder resolved every dynamic value. */

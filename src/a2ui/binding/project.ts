@@ -13,7 +13,7 @@
 import { asArray, formatNumber, humanize, isPlainObject } from '../canonical/helpers';
 import { MAX_ROWS as MAX_TABLE_ROWS } from '../canonical/table';
 import { safeExternalHref } from '../canonical/safe-url';
-import { formatBoundValue, parseTimestamp } from './format';
+import { formatBoundValue, parseTimestamp, rawToString } from './format';
 import {
   applyFilters,
   applySort,
@@ -329,7 +329,8 @@ function lookupIndex(
   for (const record of selection.records) {
     const key = readPath(record, column.lookup.on);
     if (key === undefined || key === null || typeof key === 'object') continue;
-    if (!index.has(String(key))) index.set(String(key), record);
+    const mapKey = rawToString(key);
+    if (!index.has(mapKey)) index.set(mapKey, record);
   }
   return index.size > 0 ? index : null;
 }
@@ -364,7 +365,7 @@ function materializeTable(
     return selected.map((record): CellResult => {
       if (index && column.lookup) {
         const key = readPath(record, column.fields[0] ?? []);
-        const directory = key === undefined || key === null ? undefined : index.get(String(key));
+        const directory = key === undefined || key === null ? undefined : index.get(rawToString(key));
         if (directory) {
           const resolved = readPath(directory, column.lookup.field);
           if (resolved !== undefined && resolved !== null) {
@@ -412,8 +413,8 @@ function materializeTable(
   const alignRaw = block.align;
   const align = Array.isArray(alignRaw)
     ? kept.map(({ index }) => {
-        const declared = alignRaw[index];
-        return declared === 'center' || declared === 'right' ? (declared as 'center' | 'right') : 'left';
+        const declared: unknown = alignRaw[index];
+        return declared === 'center' || declared === 'right' ? declared : 'left';
       })
     : kept.map(({ index }) => (cells[index]?.every(isNumericCell) && (cells[index]?.length ?? 0) > 0 ? 'right' as const : 'left' as const));
 

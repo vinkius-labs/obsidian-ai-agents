@@ -108,12 +108,8 @@ export class AuthManager {
       });
       return { status: 'approved', tokens: pair };
     }
-    let code = '';
-    try {
-      const parsed = res.json as { error?: string };
-      code = parsed.error ?? '';
-    } catch {
-    }
+    const body = res.json as { error?: string } | null | undefined;
+    const code = typeof body?.error === 'string' ? body.error : '';
     if (code === 'authorization_pending') return { status: 'pending', intervalMs: 5_000 };
     if (code === 'slow_down') return { status: 'slow-down', intervalMs: 10_000 };
     if (code === 'expired_token') return { status: 'expired' };

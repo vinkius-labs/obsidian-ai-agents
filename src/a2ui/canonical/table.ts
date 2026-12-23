@@ -291,7 +291,7 @@ function materializeRow(rawRow: unknown, cols: string[]): unknown[] {
   if (Array.isArray(rawRow)) return rawRow.slice(0, MAX_COLS);
   if (!isPlainObject(rawRow)) return [rawRow];
   if (CELL_DESCRIPTOR_KEYS.some((key) => key in rawRow)) return [rawRow];
-  const record = rawRow as Record<string, unknown>;
+  const record = rawRow;
   if (cols.length === 0) return Object.values(record).slice(0, MAX_COLS);
   const byName = new Map(Object.keys(record).map((key) => [key.toLowerCase(), key]));
   const mapped = cols.map((col) => {
@@ -319,7 +319,7 @@ export function canonicalTableBlock(record: Record<string, unknown>): TableBlock
   const rows = rawRows.map((row) => materializeRow(row, cols)).map((cells) => cells.map(coerceCell));
   if (cols.length === 0 && rows.length === 0) return null;
   const align = Array.isArray(source.align)
-    ? source.align.slice(0, MAX_COLS).map((a): PanelAlign => (a === 'center' || a === 'right' ? a : 'left'))
+    ? source.align.slice(0, MAX_COLS).map((a: unknown): PanelAlign => (a === 'center' || a === 'right' ? a : 'left'))
     : undefined;
   const chart = coerceTableChartSpec(source.chart);
   const title = str(source.title).slice(0, 120);

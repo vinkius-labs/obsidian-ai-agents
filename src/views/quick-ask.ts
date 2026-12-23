@@ -169,7 +169,7 @@ export class QuickAskModal extends Modal {
     el.empty();
     const child = new MarkdownRenderChild(el);
     this.renderChildren.push(child);
-    MarkdownRenderer.render(this.app, text === '' ? '_The run produced no text._' : text, el, '', child);
+    void MarkdownRenderer.render(this.app, text === '' ? '_The run produced no text._' : text, el, '', child);
     this.scrollAnswer();
   }
 

@@ -213,10 +213,10 @@ export class SessionsView extends ItemView {
     brand.createSpan({ cls: 'vink-sb-title', text: 'Sessions' });
     const actions = header.createDiv('vink-sb-head-actions');
     const search = actions.createEl('button', { cls: 'vink-head-btn clickable-icon', attr: { type: 'button', 'aria-label': 'Search sessions' } });
-    search.innerHTML = lucide('search', 16, 2);
+    search.replaceChildren(lucide('search', 16, 2));
     search.addEventListener('click', () => this.openSpotlight());
     const createSpace = actions.createEl('button', { cls: 'vink-head-btn', attr: { type: 'button', 'aria-label': 'New space', title: 'New space' } });
-    createSpace.innerHTML = lucide('folder-plus', 16, 2);
+    createSpace.replaceChildren(lucide('folder-plus', 16, 2));
     createSpace.addEventListener('click', () => this.openCreateSpaceDialog());
   }
 
@@ -235,7 +235,7 @@ export class SessionsView extends ItemView {
   private drawFooter(root: HTMLElement): void {
     const footer = root.createDiv('vink-sb-footer');
     const newChat = footer.createEl('button', { cls: 'vink-sb-footer-btn', attr: { type: 'button', 'aria-label': 'New session' } });
-    newChat.createSpan({ cls: 'vink-footer-icon' }).innerHTML = lucide('layers-plus', 16, 2);
+    newChat.createSpan({ cls: 'vink-footer-icon' }).replaceChildren(lucide('layers-plus', 16, 2));
     newChat.createSpan({ cls: 'vink-footer-label', text: 'New session' });
     newChat.addEventListener('click', () => this.createDefaultChat());
   }
@@ -274,7 +274,7 @@ export class SessionsView extends ItemView {
     const section = content.createDiv('vink-section');
     const folder = section.createDiv('vink-sb-folder');
     const body = folder.createDiv('vink-folder-static');
-    body.createSpan({ cls: 'vink-row-glyph' }).innerHTML = lucide('pin', 16, 2);
+    body.createSpan({ cls: 'vink-row-glyph' }).replaceChildren(lucide('pin', 16, 2));
     body.createSpan({ cls: 'vink-folder-label', text: 'Pinned' });
     const deps = this.rowDeps(pinned, activeId, '');
     renderSessionRows(section.createDiv('vink-pinned-list'), { ...deps, onDragStart: undefined, onDragOver: undefined, onDrop: undefined, onDragEnd: undefined });
@@ -295,7 +295,7 @@ export class SessionsView extends ItemView {
     title.setAttribute('aria-label', expanded ? 'Collapse space' : 'Expand space');
     title.setAttribute('tabindex', '0');
     const glyph = title.createSpan('vink-folder-glyph');
-    glyph.innerHTML = lucide(expanded ? 'folder-open' : 'folder', 16, 2);
+    glyph.replaceChildren(lucide(expanded ? 'folder-open' : 'folder', 16, 2));
     const color = resolveSpaceColor(space.color);
     if (color !== null) glyph.style.setProperty('--vk-space-color', color);
     title.createSpan({ cls: 'nav-folder-title-content vink-folder-label', text: space.name });
@@ -312,23 +312,23 @@ export class SessionsView extends ItemView {
       const busy = title.createSpan('vink-loader');
       busy.setAttribute('role', 'status');
       busy.setAttribute('aria-label', 'Loading sessions');
-      busy.innerHTML = lucide('loader-circle', 14, 2);
+      busy.replaceChildren(lucide('loader-circle', 14, 2));
     } else {
       const actions = title.createDiv('vink-folder-actions');
       const plus = actions.createEl('button', { cls: 'vink-folder-action clickable-icon', attr: { type: 'button', 'aria-label': 'New session', title: 'New session' } });
-      plus.innerHTML = lucide('plus', 16, 2);
+      plus.replaceChildren(lucide('plus', 16, 2));
       plus.addEventListener('click', (event) => {
         event.stopPropagation();
         void this.ctx.store.createSessionIn(space.id);
       });
       const book = actions.createEl('button', { cls: 'vink-folder-action clickable-icon', attr: { type: 'button', 'aria-label': 'Knowledge', title: 'Knowledge' } });
-      book.innerHTML = lucide('book-open', 16, 2);
+      book.replaceChildren(lucide('book-open', 16, 2));
       book.addEventListener('click', (event) => {
         event.stopPropagation();
         window.open(WEB_APP_URL, '_blank');
       });
       const more = actions.createEl('button', { cls: 'vink-folder-action clickable-icon', attr: { type: 'button', 'aria-label': 'Space actions' } });
-      more.innerHTML = lucide('ellipsis', 16, 2);
+      more.replaceChildren(lucide('ellipsis', 16, 2));
       more.addEventListener('click', (event) => {
         event.stopPropagation();
         this.openSpaceMenu(event, space);
@@ -387,7 +387,7 @@ export class SessionsView extends ItemView {
 
     if (node !== undefined && node.hasMore) {
       const more = body.createEl('button', { cls: 'vink-more-row', attr: { type: 'button', 'aria-label': 'Show more sessions' } });
-      more.createSpan({ cls: 'vink-row-glyph' }).innerHTML = lucide('chevrons-down', 16, 2);
+      more.createSpan({ cls: 'vink-row-glyph' }).replaceChildren(lucide('chevrons-down', 16, 2));
       more.createSpan({ cls: 'vink-title-rest', text: 'Show more' });
       more.disabled = node.loading;
       more.addEventListener('click', () => {
@@ -454,7 +454,7 @@ export class SessionsView extends ItemView {
     box.setAttribute('aria-busy', 'true');
     box.setAttribute('aria-label', label);
     const spinner = box.createSpan('vink-loader is-lg');
-    spinner.innerHTML = lucide('loader-circle', 18, 2);
+    spinner.replaceChildren(lucide('loader-circle', 18, 2));
   }
 
   private drawSentinel(host: HTMLElement): void {

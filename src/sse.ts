@@ -114,117 +114,6 @@ function engineUrl(path: string): string {
   return `${ENGINE_BASE}${path}`;
 }
 
-interface NodeModule {
-  request: (
-    url: string,
-    options: { headers: Record<string, string>; method: string },
-    callback: (response: NodeResponse) => void,
-  ) => NodeRequest;
-}
-
-interface NodeRequest {
-  destroy: () => void;
-  setTimeout: (milliseconds: number, callback: () => void) => void;
-  on: (event: 'error', listener: (error: unknown) => void) => void;
-}
-
-interface NodeResponse {
-  statusCode: number;
-  setEncoding: (encoding: string) => void;
-  on: (event: 'data' | 'end' | 'error', listener: (chunk?: unknown) => void) => void;
-}
-
-function nodeModules(): NodeModule[] {
-  const found: NodeModule[] = [];
-  try {
-    found.push(require('https') as NodeModule);
-  } catch {
-  }
-  try {
-    found.push(require('http') as NodeModule);
-  } catch {
-  }
-  return found;
-}
-
-const NODE_MODULES = nodeModules();
-const NODE_HTTPS = NODE_MODULES[0];
-
-function nodeTransport(): EventStreamTransport {
-  return {
-    open(deps: StreamOpenDeps): () => void {
-      const parser = new SseFrameParser();
-      let request: NodeRequest | null = null;
-      let silentDeath = false;
-      const watched = new SilenceWatchdog(() => {
-        silentDeath = true;
-        request?.destroy();
-        deps.onEnd('error');
-      });
-      parser.onHeartbeat = (limitMs) => watched.setLimit(limitMs);
-
-      const read = (response: NodeResponse): void => {
-        if (response.statusCode === 401) {
-          void (async () => {
-            const fresh = await deps.getFreshHeaders();
-            if (fresh === null) {
-              deps.onEnd('unauthorized');
-              return;
-            }
-            open(fresh);
-          })().catch(() => deps.onEnd('error'));
-          return;
-        }
-        if (response.statusCode !== 200) {
-          request?.destroy();
-          deps.onEnd('error');
-          return;
-        }
-        response.setEncoding('utf8');
-        response.on('data', (chunk) => {
-          watched.heard();
-          for (const frame of parser.feed(String(chunk))) deps.onFrame(frame);
-        });
-        response.on('end', () => {
-          watched.stop();
-          if (!silentDeath) deps.onEnd('closed');
-        });
-        response.on('error', () => {
-          watched.stop();
-          if (!silentDeath) deps.onEnd('error');
-        });
-      };
-
-      const open = (headers: Record<string, string>): void => {
-        const module = engineUrl(deps.path).startsWith('https:') ? NODE_HTTPS : NODE_MODULES[1];
-        if (module === undefined) {
-          deps.onEnd('error');
-          return;
-        }
-        request = module.request(engineUrl(deps.path), { headers, method: 'GET' }, read);
-        request.on('error', () => {
-          if (silentDeath) return;
-          silentDeath = true;
-          deps.onEnd('error');
-        });
-        request.setTimeout(RESPONSE_DEADLINE_MS, () => {
-          if (silentDeath) return;
-          silentDeath = true;
-          request?.destroy();
-          deps.onEnd('error');
-        });
-      };
-
-      void deps.getHeaders().then(open, () => deps.onEnd('error'));
-
-      return () => {
-        watched.stop();
-        request?.destroy();
-      };
-    },
-  };
-}
-
 function fetchTransport(): EventStreamTransport {
   return {
     open(deps: StreamOpenDeps): () => void {
@@ -293,5 +182,6 @@ function fetchTransport(): EventStreamTransport {
   };
 }
 
-export const eventStreamTransport: EventStreamTransport =
-  typeof fetch === 'function' ? fetchTransport() : nodeTransport();
+/** The stream rides fetch: the Obsidian renderer (desktop and mobile) always
+ *  carries it, so the transport has a single route. */
+export const eventStreamTransport: EventStreamTransport = fetchTransport();

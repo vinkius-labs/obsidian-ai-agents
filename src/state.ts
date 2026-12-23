@@ -1364,10 +1364,7 @@ export class VinkiusStore {
     if (!watch.terminal) {
       this.debug.log('dead watch dropped, resyncing window');
       this.liveRun = null;
-      try {
-        await this.loadMessages();
-      } catch {
-      }
+      await this.loadMessages().catch(() => undefined);
       this.emit('changed');
       return;
     }

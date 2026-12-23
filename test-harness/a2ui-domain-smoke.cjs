@@ -326,10 +326,16 @@ assert.strictEqual(domain.coerceTableDrillSpec({ scope: 'id', anchors: ['x'] }, 
   const map = host();
   const mapBlock = domain.canonicalMapBlock({ markers: [{ label: 'Lisbon', lat: 38.7, lng: -9.1 }], routes: [{ waypoints: [{ query: 'Lisbon' }, { query: 'Porto' }], mode: 'driving' }] });
   domain.drawMap(map, mapBlock, ctx);
-  assert.ok(findAll(map, (el) => el.textContent.includes('Lisbon')).length > 0);
-  assert.ok(findAll(map, (el) => el.textContent.includes('Lisbon → Porto')).length > 0, 'route waypoints read as a path');
-  // No DOM in the harness: the map reads as its declared geography (the list).
-  assert.strictEqual(findAll(map, (el) => el.classList.contains('a2ui-map-fallback')).length, 1, 'the DOM-less map falls back to the list');
+  // The map loads Leaflet lazily (async guard: no DOM, no library): the
+  // DOM-less fallback lands on the next microtask, so the map asserts read
+  // the panel after a flush instead of synchronously.
+  void (async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0)); // macrotask flush: the fallback lands after the load microtasks
+    assert.ok(findAll(map, (el) => el.textContent.includes('Lisbon')).length > 0);
+    assert.ok(findAll(map, (el) => el.textContent.includes('Lisbon → Porto')).length > 0, 'route waypoints read as a path');
+    // No DOM in the harness: the map reads as its declared geography (the list).
+    assert.strictEqual(findAll(map, (el) => el.classList.contains('a2ui-map-fallback')).length, 1, 'the DOM-less map falls back to the list');
+  })();
 
   const refs = host();
   const refsBlock = domain.canonicalReferencesBlock({ items: [{ title: 'Docs', url: 'https://vinkius.com/docs' }] });
@@ -390,18 +396,22 @@ assert.strictEqual(domain.coerceTableDrillSpec({ scope: 'id', anchors: ['x'] }, 
     'decision-tree': { title: 'T', start: 'a', nodes: [{ id: 'a', prompt: 'p', options: [{ label: 'l', next: 'o' }] }], outcomes: [{ id: 'o', title: 'O', detail: 'd' }] },
     flashcards: { title: 'F', cards: [{ front: 'A', back: 'B' }] },
   };
-  for (const key of keys) {
-    const renderer = domain.DOMAIN_RENDERERS[key];
-    assert.strictEqual(typeof renderer.coerce, 'function');
-    assert.strictEqual(typeof renderer.render, 'function');
-    const block = renderer.coerce(samples[key]);
-    assert.ok(block !== null, `${key} accepts its sample`);
-    const { ctx } = context({});
-    const panel = host();
-    renderer.render(panel, block, ctx);
-    assert.ok(findAll(panel, () => true).length > 1, `${key} draws`);
-    assert.strictEqual(renderer.coerce({ garbage: true }), null, `${key} rejects garbage`);
-  }
+  // The map renders asynchronously (loadLeaflet guards the import), so the
+  // sweep flushes after each render before reading the panel.
+  void (async () => {
+    for (const key of keys) {
+      const renderer = domain.DOMAIN_RENDERERS[key];
+      assert.strictEqual(typeof renderer.coerce, 'function');
+      assert.strictEqual(typeof renderer.render, 'function');
+      const block = renderer.coerce(samples[key]);
+      assert.ok(block !== null, `${key} accepts its sample`);
+      const { ctx } = context({});
+      const panel = host();
+      renderer.render(panel, block, ctx);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert.ok(findAll(panel, () => true).length > 1, `${key} draws`);
+      assert.strictEqual(renderer.coerce({ garbage: true }), null, `${key} rejects garbage`);
+    }
+    console.log('DOMAIN SMOKE: all assertions passed');
+  })();
 }
-
-console.log('DOMAIN SMOKE: all assertions passed');

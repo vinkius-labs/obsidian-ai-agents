@@ -40,12 +40,13 @@ const PIN_ICON_CLASS = 'a2ui-map-pin-wrap';
 const PIN_ICON_HTML = '<span class="a2ui-map-pin"></span>';
 
 export function drawMap(host: HTMLElement, block: MapBlock, ctx: DomainContext): void {
-  const leaflet = loadLeaflet();
-  if (leaflet === null) {
-    drawMapList(host, block, ctx);
-    return;
-  }
-  mountMap(host, block, ctx, leaflet);
+  void loadLeaflet().then((leaflet) => {
+    if (leaflet === null) {
+      drawMapList(host, block, ctx);
+      return;
+    }
+    mountMap(host, block, ctx, leaflet);
+  });
 }
 
 /**
@@ -254,18 +255,18 @@ function mountControls(frame: HTMLElement, map: LeafletMap, block: MapBlock, ctx
   const href = openInMapsHref(block);
   if (href !== null) {
     const open = actions.createEl('button', { cls: 'a2ui-map-action', attr: { type: 'button', title: 'Open in maps', 'aria-label': 'Open in maps' } });
-    open.innerHTML = lucide('navigation', 16, 1.8);
+    open.replaceChildren(lucide('navigation', 16, 1.8));
     open.addEventListener('click', () => { ctx.open(href); });
   }
   const expandButton = actions.createEl('button', { cls: 'a2ui-map-action', attr: { type: 'button', title: 'Expand map', 'aria-label': 'Expand map' } });
-  expandButton.innerHTML = lucide('expand', 16, 1.8);
+  expandButton.replaceChildren(lucide('expand', 16, 1.8));
   let expanded = false;
   expandButton.addEventListener('click', () => {
     expanded = !expanded;
     frame.classList.toggle('is-expanded', expanded);
     expandButton.setAttribute('aria-label', expanded ? 'Collapse map' : 'Expand map');
     expandButton.setAttribute('title', expanded ? 'Collapse map' : 'Expand map');
-    expandButton.innerHTML = lucide(expanded ? 'collapse' : 'expand', 16, 1.8);
+    expandButton.replaceChildren(lucide(expanded ? 'collapse' : 'expand', 16, 1.8));
     if (expanded) map.scrollWheelZoom.enable();
     else map.scrollWheelZoom.disable();
     requestAnimationFrame(() => { map.invalidateSize(); });

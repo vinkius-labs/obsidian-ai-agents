@@ -1,4 +1,4 @@
-import { SuggestModal } from 'obsidian';
+import { SuggestModal, requireApiVersion } from 'obsidian';
 import type { App } from 'obsidian';
 import type { ChatSearchHit } from '../types';
 
@@ -63,11 +63,11 @@ export class SpotlightModal extends SuggestModal<SpotlightRow> {
   }
 
   override onOpen(): void {
-    super.onOpen();
+    void super.onOpen();
     this.modalEl.addClass('vink-modal-spotlight');
     this.scope.register(null, 'Enter', (evt) => {
       if (this.resultContainerEl.querySelector('.suggestion-item.is-selected') === null) return false;
-      this.selectActiveSuggestion(evt);
+      if (requireApiVersion('1.7.2')) this.selectActiveSuggestion(evt);
       return true;
     });
   }

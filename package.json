@@ -1,6 +1,6 @@
 {
 	"name": "vinkius-obsidian",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Vinkius agents inside Obsidian: sessions, spaces and live runs.",
 	"main": "main.js",
 	"type": "module",
@@ -13,11 +13,17 @@
 	"author": "Vinkius",
 	"license": "MIT",
 	"devDependencies": {
+		"@eslint/js": "^9.39.5",
 		"@types/leaflet": "^1.9.23",
 		"@types/node": "^22.15.17",
 		"esbuild": "0.25.5",
+		"eslint": "^9.39.5",
+		"eslint-plugin-obsidianmd": "^0.4.2",
+		"globals": "^17.15.1",
+		"jiti": "^2.7.0",
 		"obsidian": "latest",
-		"typescript": "^5.8.3"
+		"typescript": "^5.8.3",
+		"typescript-eslint": "^8.77.0"
 	},
 	"dependencies": {
 		"leaflet": "^1.9.4"
