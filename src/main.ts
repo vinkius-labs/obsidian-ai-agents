@@ -117,7 +117,15 @@ export default class VinkiusPlugin extends Plugin {
     addIcon(BRAND_ICON_NAME, BRAND_ICON_CONTENT);
     addIcon(BOOK_ICON_NAME, BOOK_ICON_CONTENT);
     this.addRibbonIcon(BRAND_ICON_NAME, 'Open Vinkius', () => {
-      void this.openChatView();
+      this.openSessionsSidebar();
+    });
+
+    // The sessions view opens itself in the left sidebar by default: the tab
+    // rides its own robot icon next to the built-in tabs, so the plugin has a
+    // door that appears without any setting, click, or chrome. If the leaf
+    // already lives in the workspace, it stays as the user left it.
+    this.app.workspace.onLayoutReady(() => {
+      if (this.app.workspace.getLeavesOfType(SIDEBAR_VIEW_TYPE).length === 0) this.openSessionsSidebar();
     });
 
     // One renderer for every A2UI fence in the vault: artifacts and session
@@ -316,15 +324,7 @@ export default class VinkiusPlugin extends Plugin {
     this.addCommand({
       id: 'open-session',
       name: 'Open sessions',
-      callback: () => {
-        const workspace = this.app.workspace;
-        if (requireApiVersion('1.7.2')) {
-          void workspace.ensureSideLeaf(SIDEBAR_VIEW_TYPE, 'left', { active: true, reveal: true });
-          return;
-        }
-        const leaf = workspace.getLeftLeaf(false);
-        if (leaf !== null && leaf !== undefined) void leaf.setViewState({ type: SIDEBAR_VIEW_TYPE, active: true });
-      },
+      callback: () => this.openSessionsSidebar(),
     });
     this.addCommand({ id: 'delegate', name: 'Delegate to agent', callback: () => this.delegateToAgent() });
     this.addCommand({ id: 'attach-context', name: 'Attach context from the vault', callback: () => this.attachContext() });
@@ -362,6 +362,19 @@ export default class VinkiusPlugin extends Plugin {
     }
     const leaf = workspace.getLeftLeaf(false);
     if (leaf !== null && leaf !== undefined) await leaf.setViewState({ type: KNOWLEDGE_VIEW_TYPE, active: true });
+  }
+
+  /** The sessions view is the left rail's own, the same one the 'Open sessions'
+   *  command and the load-time open land: one owner, one surface, the reveal,
+   *  the reuse, and the version floor shared by all routes. */
+  private openSessionsSidebar(): void {
+    const workspace = this.app.workspace;
+    if (requireApiVersion('1.7.2')) {
+      void workspace.ensureSideLeaf(SIDEBAR_VIEW_TYPE, 'left', { active: true, reveal: true });
+      return;
+    }
+    const leaf = workspace.getLeftLeaf(false);
+    if (leaf !== null && leaf !== undefined) void leaf.setViewState({ type: SIDEBAR_VIEW_TYPE, active: true });
   }
 
   /** The watcher's landing points: files queue, deletions release the remote

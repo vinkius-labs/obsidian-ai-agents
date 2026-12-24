@@ -41,6 +41,19 @@ export const BRAND_ICON_CONTENT =
   '<path d="M141.8 35.5 L238.5 35.5 L190.2 144.5 Z" fill="currentColor"/>' +
   '</g>';
 
+/** The mark as a DOM node at 16px: the flat brand glyph in the 100-unit box
+ *  `addIcon` hosts. Built through DOMParser and imported node-for-node, the
+ *  same trusted-markup path the lucide helpers use, so no string ever reaches
+ *  a host through innerHTML. */
+export function brandMarkSvg(): SVGElement {
+  const markup =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">' +
+    BRAND_ICON_CONTENT +
+    '</svg>';
+  const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+  return document.importNode(parsed.documentElement, true) as unknown as SVGElement;
+}
+
 /** The library glyph for the knowledge panel tab: the lucide `book-open` in the
  *  same 100-unit box the brand icon uses (scale 100/24), stroked so the fill
  *  cartouche reads as an outline, not a smudge. */
